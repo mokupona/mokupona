@@ -7,9 +7,10 @@ update in place and delete what's no longer true.
 
 - Cost sheet: "Pre-Davos Event Cost Breakdown" (Google Sheets)
   https://docs.google.com/spreadsheets/d/1dFoBVS6pm1KRcYiednZW7Urlz0nABAUkzlQgU-4ShTg/edit
-- Tavolata cost chart: interactive chart of final price against number of
-  dishes (3–6), with a guest count and a toggle for the costs the sheet
-  leaves out of its totals. Claude artifact "Tavolata Cost Scale", private to
+- Tavolata cost chart: interactive page with a slider for the number of
+  dishes (3–6): stacked columns of the final price by cost part, and a line
+  chart of labour, ingredients and total. Has a guest count and a toggle for
+  the costs the sheet leaves out of its totals. Claude artifact "Tavolata Cost Scale", private to
   Dan until shared: https://claude.ai/artifact/TU1E2Twgk9wMf6VSNH1MUG
 
 ## Status
