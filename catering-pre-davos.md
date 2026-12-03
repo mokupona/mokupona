@@ -8,9 +8,10 @@ update in place and delete what's no longer true.
 - Cost sheet: "Pre-Davos Event Cost Breakdown" (Google Sheets)
   https://docs.google.com/spreadsheets/d/1dFoBVS6pm1KRcYiednZW7Urlz0nABAUkzlQgU-4ShTg/edit
 - Tavolata cost chart: interactive page with a slider for the number of
-  dishes (3–6): stacked columns of the final price by cost part, and a line
-  chart of labour, ingredients and total. Has a guest count and a toggle for
-  the costs the sheet leaves out of its totals. Claude artifact "Tavolata Cost Scale", private to
+  dishes (3–6): stacked columns of the final price by cost part, a line
+  chart of labour, ingredients and total, and a staff table you can edit.
+  Also takes a guest count, a testing cost per dish, and a toggle for
+  decoration materials. Claude artifact "Tavolata Cost Scale", private to
   Dan until shared: https://claude.ai/artifact/TU1E2Twgk9wMf6VSNH1MUG
 
 ## Status
@@ -19,7 +20,18 @@ update in place and delete what's no longer true.
   food), Tavolata 3/4/5/6 dishes, Table service 2/3 courses. No format chosen
   yet.
 
-## Tavolata prices (from the sheet, 2026-12-03, 100 guests, CHF)
+## Tavolata prices with all staff and testing at CHF 125/dish (2026-12-03, 100 guests, CHF)
+
+| Dishes | Staff | Labour | Final price | Per person |
+| ------ | ----- | ------ | ----------- | ---------- |
+| 3      | 7     | 2,360  | 5,445.25    | 54.45      |
+| 4      | 8     | 2,860  | 6,739       | 67.39      |
+| 5      | 10    | 3,860  | 9,056.25    | 90.56      |
+| 6      | 11    | 4,360  | 10,350      | 103.50     |
+
+Without decoration materials (CHF 250, still left out of the sheet's totals).
+
+## Tavolata prices as the sheet has them (2026-12-03, 100 guests, CHF)
 
 | Dishes | Plates as listed      | Total costs | +15% surcharge | Final price | Per person |
 | ------ | --------------------- | ----------- | -------------- | ----------- | ---------- |
@@ -40,12 +52,16 @@ For comparison: Apero 7,705 (77.05 pp); Table service 2 courses 7,820
   stay at a flat CHF 500. The sheet still needs updating. The chart uses
   CHF 125 per dish as a placeholder (3 → 375, 4 → 500, 5 → 625, 6 → 750),
   which you can change on the page. The real per-dish rate is still open.
+- 2026-12-03 (Dan): Every member of staff counts in the totals, because
+  staff numbers change with the number of dishes. The sheet's "Sub-total
+  Labour" leaves out serving staff (3 × 6 h at CHF 220 = CHF 660 for
+  Tavolata; 450 Apero, 1,320 Table service), so the sheet still needs
+  fixing. The chart now counts serving staff, cooks on the day, cooks the
+  day before and decoration staff, and the staff numbers per menu can be
+  changed on the page.
 
 ## Open questions on the sheet
 
-- [ ] Serving staff (3 × 6 h, CHF 660 for Tavolata; 450 Apero, 1,320 Table
-      service) are listed but not counted in "Sub-total Labour" for any
-      format. Intended?
 - [ ] Decoration materials (CHF 250 per Tavolata menu) are listed but not in
       "Sub-total Other Costs". Intended?
 - [ ] Menu names vs plates: "5 dishes" lists 4 savoury + 1 dessert, "6 dishes"
