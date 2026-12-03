@@ -20,18 +20,20 @@ update in place and delete what's no longer true.
   food), Tavolata 3/4/5/6 dishes, Table service 2/3 courses. No format chosen
   yet.
 
-## Tavolata prices with all staff and testing at CHF 125/dish (2026-12-03, 100 guests, CHF)
+## Current Tavolata prices (2026-12-03, 100 guests, CHF)
 
-| Dishes | Staff | Labour | Final price | Per person |
-| ------ | ----- | ------ | ----------- | ---------- |
-| 3      | 7     | 2,360  | 5,445.25    | 54.45      |
-| 4      | 8     | 2,860  | 6,739       | 67.39      |
-| 5      | 10    | 3,860  | 9,056.25    | 90.56      |
-| 6      | 11    | 4,360  | 10,350      | 103.50     |
+All staff counted, testing at CHF 125/dish, 12% surcharge.
+
+| Dishes | Staff | Labour | Total costs | Final price | Per person |
+| ------ | ----- | ------ | ----------- | ----------- | ---------- |
+| 3      | 7     | 2,360  | 4,735       | 5,303.20    | 53.03      |
+| 4      | 8     | 2,860  | 5,860       | 6,563.20    | 65.63      |
+| 5      | 10    | 3,860  | 7,875       | 8,820       | 88.20      |
+| 6      | 11    | 4,360  | 9,000       | 10,080      | 100.80     |
 
 Without decoration materials (CHF 250, still left out of the sheet's totals).
 
-## Tavolata prices as the sheet has them (2026-12-03, 100 guests, CHF)
+## Tavolata prices as the sheet has them (15% surcharge, 2026-12-03, 100 guests, CHF)
 
 | Dishes | Plates as listed      | Total costs | +15% surcharge | Final price | Per person |
 | ------ | --------------------- | ----------- | -------------- | ----------- | ---------- |
@@ -59,6 +61,8 @@ For comparison: Apero 7,705 (77.05 pp); Table service 2 courses 7,820
   fixing. The chart now counts serving staff, cooks on the day, cooks the
   day before and decoration staff, and the staff numbers per menu can be
   changed on the page.
+- 2026-12-03 (Dan): The moku pona surcharge is 12%, down from the sheet's
+  15%. The sheet still needs updating; the chart uses 12%.
 
 ## Open questions on the sheet
 
@@ -75,8 +79,6 @@ For comparison: Apero 7,705 (77.05 pp); Table service 2 courses 7,820
       non-alcoholic drinks. At 3 drinks a head that could be CHF 500–1,000,
       which leaves only CHF 10–15 per person for food in the 3-dish menu.
 
-If both left-out items are counted, each Tavolata price rises by
-CHF 1,046.50 (910 + 15%).
 
 ## Food cost review (2026-12-03, Claude's estimate, not quotes)
 
