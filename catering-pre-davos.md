@@ -30,10 +30,10 @@ All staff counted, testing at CHF 125/dish, 12% surcharge.
 | 4      | 8     | 2,860  | 5,860       | 6,563.20    | 65.63      |
 | 5      | 10    | 3,860  | 7,875       | 8,820       | 88.20      |
 | 6      | 11    | 4,360  | 9,000       | 10,080      | 100.80     |
-| 7\*    | 13    | 5,360  | 10,625      | 11,900      | 119.00     |
+| 7 est. | 13    | 5,360  | 10,625      | 11,900      | 119.00     |
 
-\* 7 dishes is an estimate for a high-end comparison; it isn't on the sheet.
-It assumes ingredients CHF 4,000 (+500 like each earlier dish), testing
+The 7-dish menu is an estimate for a high-end comparison; it isn't on the
+sheet. It assumes ingredients CHF 4,000 (+500 like each earlier dish), testing
 CHF 875, the production kitchen, and staff of 3 serving, 6 cooks on the day,
 3 cooks the day before and 1 decoration.
 
