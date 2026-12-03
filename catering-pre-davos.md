@@ -34,6 +34,13 @@ update in place and delete what's no longer true.
 For comparison: Apero 7,705 (77.05 pp); Table service 2 courses 7,820
 (78.20 pp), 3 courses 9,775 (97.75 pp).
 
+## Decisions
+
+- 2026-12-03 (Dan): Testing costs must grow with the number of dishes, not
+  stay at a flat CHF 500. The sheet still needs updating. The chart uses
+  CHF 125 per dish as a placeholder (3 → 375, 4 → 500, 5 → 625, 6 → 750),
+  which you can change on the page. The real per-dish rate is still open.
+
 ## Open questions on the sheet
 
 - [ ] Serving staff (3 × 6 h, CHF 660 for Tavolata; 450 Apero, 1,320 Table
@@ -51,8 +58,6 @@ For comparison: Apero 7,705 (77.05 pp); Table service 2 courses 7,820
 - [ ] How much of the Ingredients line is drinks? It covers food and
       non-alcoholic drinks. At 3 drinks a head that could be CHF 500–1,000,
       which leaves only CHF 10–15 per person for food in the 3-dish menu.
-- [ ] Testing is CHF 500 for every menu. Testing 6 dishes probably costs
-      more than testing 3.
 
 If both left-out items are counted, each Tavolata price rises by
 CHF 1,046.50 (910 + 15%).
