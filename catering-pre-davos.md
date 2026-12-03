@@ -37,8 +37,6 @@ sheet. It assumes ingredients CHF 4,000 (+500 like each earlier dish), testing
 CHF 875, the production kitchen, and staff of 6 cooks on the day, 3 cooks
 the day before and 1 decoration.
 
-Without decoration materials (CHF 250, still left out of the sheet's totals).
-
 ## Tavolata prices as the sheet has them (15% surcharge, 2026-12-03, 100 guests, CHF)
 
 | Dishes | Plates as listed      | Total costs | +15% surcharge | Final price | Per person |
