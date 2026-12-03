@@ -45,7 +45,6 @@ For comparison: Apero 7,705 (77.05 pp); Table service 2 courses 7,820
       lists 6 savoury + 1 dessert (7 plates). Which is right?
 - [ ] Ingredient costs are fixed amounts for 100 guests; they need to scale
       if the guest count changes.
-
 - [ ] Ingredients go up only CHF 500 from 5 to 6 dishes, although the 6-dish
       menu adds two savoury dishes (4 → 6 as listed). Every other extra dish
       also costs CHF 500, so this step should be about CHF 1,000.
@@ -54,6 +53,9 @@ For comparison: Apero 7,705 (77.05 pp); Table service 2 courses 7,820
       which leaves only CHF 10–15 per person for food in the 3-dish menu.
 - [ ] Testing is CHF 500 for every menu. Testing 6 dishes probably costs
       more than testing 3.
+
+If both left-out items are counted, each Tavolata price rises by
+CHF 1,046.50 (910 + 15%).
 
 ## Food cost review (2026-12-03, Claude's estimate, not quotes)
 
@@ -64,6 +66,3 @@ For comparison: Apero 7,705 (77.05 pp); Table service 2 courses 7,820
 - Ingredients make up about 40% of the final price, more than the 25–35%
   caterers often aim for. Food isn't overpriced; labour and margin are thin,
   and CHF 48–93 per person is low for a staffed dinner in Zürich.
-
-If both left-out items are counted, each Tavolata price rises by
-CHF 1,046.50 (910 + 15%).
