@@ -8,7 +8,7 @@ update in place and delete what's no longer true.
 - Cost sheet: "Pre-Davos Event Cost Breakdown" (Google Sheets)
   https://docs.google.com/spreadsheets/d/1dFoBVS6pm1KRcYiednZW7Urlz0nABAUkzlQgU-4ShTg/edit
 - Tavolata cost chart: interactive page with a slider for the number of
-  dishes (3–6): stacked columns of the final price by cost part, a line
+  dishes (3–7, with 7 as an estimate): stacked columns of the final price by cost part, a line
   chart of labour, ingredients and total, and a staff table you can edit.
   Also takes a guest count, a testing cost per dish, and a toggle for
   decoration materials. Claude artifact "Tavolata Cost Scale", private to
@@ -30,6 +30,12 @@ All staff counted, testing at CHF 125/dish, 12% surcharge.
 | 4      | 8     | 2,860  | 5,860       | 6,563.20    | 65.63      |
 | 5      | 10    | 3,860  | 7,875       | 8,820       | 88.20      |
 | 6      | 11    | 4,360  | 9,000       | 10,080      | 100.80     |
+| 7\*    | 13    | 5,360  | 10,625      | 11,900      | 119.00     |
+
+\* 7 dishes is an estimate for a high-end comparison; it isn't on the sheet.
+It assumes ingredients CHF 4,000 (+500 like each earlier dish), testing
+CHF 875, the production kitchen, and staff of 3 serving, 6 cooks on the day,
+3 cooks the day before and 1 decoration.
 
 Without decoration materials (CHF 250, still left out of the sheet's totals).
 
@@ -63,6 +69,8 @@ For comparison: Apero 7,705 (77.05 pp); Table service 2 courses 7,820
   changed on the page.
 - 2026-12-03 (Dan): The moku pona surcharge is 12%, down from the sheet's
   15%. The sheet still needs updating; the chart uses 12%.
+- 2026-12-03 (Dan): Show a 7-dish menu as a high-end comparison (an
+  estimate, see the price table).
 
 ## Open questions on the sheet
 
