@@ -1,0 +1,49 @@
+# Catering event: pre-Davos
+
+Working notes for the pre-Davos catering job. Keep entries short and dated;
+update in place and delete what's no longer true.
+
+## Links
+
+- Cost sheet: "Pre-Davos Event Cost Breakdown" (Google Sheets)
+  https://docs.google.com/spreadsheets/d/1dFoBVS6pm1KRcYiednZW7Urlz0nABAUkzlQgU-4ShTg/edit
+- Tavolata cost chart: interactive chart of final price against number of
+  dishes (3–6), with a guest count and a toggle for the costs the sheet
+  leaves out of its totals. Claude artifact "Tavolata Cost Scale", private to
+  Dan until shared: https://claude.ai/artifact/TU1E2Twgk9wMf6VSNH1MUG
+
+## Status
+
+- 2026-12-03: Costed for 100 guests. Formats on the sheet: Apero (finger
+  food), Tavolata 3/4/5/6 dishes, Table service 2/3 courses. No format chosen
+  yet.
+
+## Tavolata prices (from the sheet, 2026-12-03, 100 guests, CHF)
+
+| Dishes | Plates as listed      | Total costs | +15% surcharge | Final price | Per person |
+| ------ | --------------------- | ----------- | -------------- | ----------- | ---------- |
+| 3      | 3 savoury, no dessert | 4,200       | 630            | 4,830       | 48.30      |
+| 4      | 3 savoury, 1 dessert  | 5,200       | 780            | 5,980       | 59.80      |
+| 5      | 4 savoury, 1 dessert  | 7,090       | 1,063.50       | 8,153.50    | 81.54      |
+| 6      | 6 savoury, 1 dessert  | 8,090       | 1,213.50       | 9,303.50    | 93.04      |
+
+4 → 5 dishes is the big step (+2,173.50): it adds a pre-event cooking day
+(2 cooks, CHF 1,000) and a production kitchen (CHF 390).
+
+For comparison: Apero 7,705 (77.05 pp); Table service 2 courses 7,820
+(78.20 pp), 3 courses 9,775 (97.75 pp).
+
+## Open questions on the sheet
+
+- [ ] Serving staff (3 × 6 h, CHF 660 for Tavolata; 450 Apero, 1,320 Table
+      service) are listed but not counted in "Sub-total Labour" for any
+      format. Intended?
+- [ ] Decoration materials (CHF 250 per Tavolata menu) are listed but not in
+      "Sub-total Other Costs". Intended?
+- [ ] Menu names vs plates: "5 dishes" lists 4 savoury + 1 dessert, "6 dishes"
+      lists 6 savoury + 1 dessert (7 plates). Which is right?
+- [ ] Ingredient costs are fixed amounts for 100 guests; they need to scale
+      if the guest count changes.
+
+If both left-out items are counted, each Tavolata price rises by
+CHF 1,046.50 (910 + 15%).

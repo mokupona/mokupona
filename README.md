@@ -37,3 +37,4 @@ What doesn't belong here: anything the code or `docs/` already records.
 
 - `README.md`: this file
 - `TODO.md`: open tasks for the team, by owner
+- `catering-pre-davos.md`: pre-Davos catering event: links, prices, open questions
