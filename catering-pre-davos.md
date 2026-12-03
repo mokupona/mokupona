@@ -10,8 +10,7 @@ update in place and delete what's no longer true.
 - Tavolata cost chart: interactive page with a slider for the number of
   dishes (3–7, with 7 as an estimate): stacked columns of the final price by cost part, a line
   chart of labour, ingredients and total, and a staff table you can edit.
-  Also takes a guest count, a testing cost per dish, and a toggle for
-  decoration materials. Claude artifact "Tavolata Cost Scale", private to
+  Also takes a guest count and a testing cost per dish. Claude artifact "Tavolata Cost Scale", private to
   Dan until shared: https://claude.ai/artifact/TU1E2Twgk9wMf6VSNH1MUG
 
 ## Status
@@ -23,15 +22,15 @@ update in place and delete what's no longer true.
 ## Current Tavolata prices (2026-12-03, 100 guests, CHF)
 
 Paid staff counted (serving by client volunteers), testing at CHF 125/dish,
-12% surcharge.
+decoration materials CHF 250, 12% surcharge.
 
 | Dishes | Paid staff | Labour | Total costs | Final price | Per person |
 | ------ | ---------- | ------ | ----------- | ----------- | ---------- |
-| 3      | 4          | 1,700  | 4,075       | 4,564       | 45.64      |
-| 4      | 5          | 2,200  | 5,200       | 5,824       | 58.24      |
-| 5      | 7          | 3,200  | 7,215       | 8,080.80    | 80.81      |
-| 6      | 8          | 3,700  | 8,340       | 9,340.80    | 93.41      |
-| 7 est. | 10         | 4,700  | 9,965       | 11,160.80   | 111.61     |
+| 3      | 4          | 1,700  | 4,325       | 4,844       | 48.44      |
+| 4      | 5          | 2,200  | 5,450       | 6,104       | 61.04      |
+| 5      | 7          | 3,200  | 7,465       | 8,360.80    | 83.61      |
+| 6      | 8          | 3,700  | 8,590       | 9,620.80    | 96.21      |
+| 7 est. | 10         | 4,700  | 10,215      | 11,440.80   | 114.41     |
 
 The 7-dish menu is an estimate for a high-end comparison; it isn't on the
 sheet. It assumes ingredients CHF 4,000 (+500 like each earlier dish), testing
@@ -69,6 +68,9 @@ For comparison: Apero 7,705 (77.05 pp); Table service 2 courses 7,820
   volunteers, which is why serving staff are greyed out in the sheet and left
   out of "Sub-total Labour". (Greyed-out cells in the sheet are intentionally
   not counted.)
+- 2026-12-03 (Dan): Decoration materials (CHF 250) are included in every
+  Tavolata menu. The sheet's "Sub-total Other Costs" still leaves them out
+  and needs fixing.
 - 2026-12-03 (Dan): The moku pona surcharge is 12%, down from the sheet's
   15%. The sheet still needs updating; the chart uses 12%.
 - 2026-12-03 (Dan): Show a 7-dish menu as a high-end comparison (an
@@ -76,8 +78,6 @@ For comparison: Apero 7,705 (77.05 pp); Table service 2 courses 7,820
 
 ## Open questions on the sheet
 
-- [ ] Decoration materials (CHF 250 per Tavolata menu) are listed but not in
-      "Sub-total Other Costs". Intended?
 - [ ] Menu names vs plates: "5 dishes" lists 4 savoury + 1 dessert, "6 dishes"
       lists 6 savoury + 1 dessert (7 plates). Which is right?
 - [ ] Ingredient costs are fixed amounts for 100 guests; they need to scale
