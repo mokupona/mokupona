@@ -22,20 +22,21 @@ update in place and delete what's no longer true.
 
 ## Current Tavolata prices (2026-12-03, 100 guests, CHF)
 
-All staff counted, testing at CHF 125/dish, 12% surcharge.
+Paid staff counted (serving by client volunteers), testing at CHF 125/dish,
+12% surcharge.
 
-| Dishes | Staff | Labour | Total costs | Final price | Per person |
-| ------ | ----- | ------ | ----------- | ----------- | ---------- |
-| 3      | 7     | 2,360  | 4,735       | 5,303.20    | 53.03      |
-| 4      | 8     | 2,860  | 5,860       | 6,563.20    | 65.63      |
-| 5      | 10    | 3,860  | 7,875       | 8,820       | 88.20      |
-| 6      | 11    | 4,360  | 9,000       | 10,080      | 100.80     |
-| 7 est. | 13    | 5,360  | 10,625      | 11,900      | 119.00     |
+| Dishes | Paid staff | Labour | Total costs | Final price | Per person |
+| ------ | ---------- | ------ | ----------- | ----------- | ---------- |
+| 3      | 4          | 1,700  | 4,075       | 4,564       | 45.64      |
+| 4      | 5          | 2,200  | 5,200       | 5,824       | 58.24      |
+| 5      | 7          | 3,200  | 7,215       | 8,080.80    | 80.81      |
+| 6      | 8          | 3,700  | 8,340       | 9,340.80    | 93.41      |
+| 7 est. | 10         | 4,700  | 9,965       | 11,160.80   | 111.61     |
 
 The 7-dish menu is an estimate for a high-end comparison; it isn't on the
 sheet. It assumes ingredients CHF 4,000 (+500 like each earlier dish), testing
-CHF 875, the production kitchen, and staff of 3 serving, 6 cooks on the day,
-3 cooks the day before and 1 decoration.
+CHF 875, the production kitchen, and staff of 6 cooks on the day, 3 cooks
+the day before and 1 decoration.
 
 Without decoration materials (CHF 250, still left out of the sheet's totals).
 
@@ -60,13 +61,14 @@ For comparison: Apero 7,705 (77.05 pp); Table service 2 courses 7,820
   stay at a flat CHF 500. The sheet still needs updating. The chart uses
   CHF 125 per dish as a placeholder (3 → 375, 4 → 500, 5 → 625, 6 → 750),
   which you can change on the page. The real per-dish rate is still open.
-- 2026-12-03 (Dan): Every member of staff counts in the totals, because
-  staff numbers change with the number of dishes. The sheet's "Sub-total
-  Labour" leaves out serving staff (3 × 6 h at CHF 220 = CHF 660 for
-  Tavolata; 450 Apero, 1,320 Table service), so the sheet still needs
-  fixing. The chart now counts serving staff, cooks on the day, cooks the
-  day before and decoration staff, and the staff numbers per menu can be
-  changed on the page.
+- 2026-12-03 (Dan): All paid staff count in the totals, because staff
+  numbers change with the number of dishes: cooks on the day, cooks the day
+  before and decoration staff. The staff numbers per menu can be changed on
+  the chart page.
+- 2026-12-03 (Dan): No paid serving staff. The client brings their own
+  volunteers, which is why serving staff are greyed out in the sheet and left
+  out of "Sub-total Labour". (Greyed-out cells in the sheet are intentionally
+  not counted.)
 - 2026-12-03 (Dan): The moku pona surcharge is 12%, down from the sheet's
   15%. The sheet still needs updating; the chart uses 12%.
 - 2026-12-03 (Dan): Show a 7-dish menu as a high-end comparison (an
