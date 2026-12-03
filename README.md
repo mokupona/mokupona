@@ -2,8 +2,16 @@
 
 This branch holds information that everyone with access to the moku pona
 repository should know, and that every Claude session reads at the start of
-its work. It is not app code: it never merges into `main` and Railway does
-not deploy it.
+its work.
+
+## Rules
+
+- **Never merged into `main`** (or any other branch), and `main` is never
+  merged into it. It has its own history, separate from the app, and Railway
+  does not deploy it.
+- **Text files only**: Markdown (`.md`) or plain text (`.txt`). No code,
+  images, binaries or generated files.
+- **No secrets** and no personal data of members or guests.
 
 ## What belongs here
 
@@ -13,8 +21,7 @@ not deploy it.
 - Gotchas, credentials *locations* (never the secrets themselves) and
   operational notes that don't fit in the code or `docs/`
 
-What doesn't belong here: secrets, passwords, API keys, personal data of
-members or guests, and anything the code or `docs/` already records.
+What doesn't belong here: anything the code or `docs/` already records.
 
 ## How to use it
 
