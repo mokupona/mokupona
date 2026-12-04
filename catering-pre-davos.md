@@ -89,6 +89,18 @@ For comparison: Apero 7,705 (77.05 pp); Table service 2 courses 7,820
 - 2026-12-03 (Dan): Show a 7-dish menu as a high-end comparison (an
   estimate, see the price table).
 
+## What we ask from the client (in the proposal)
+
+- A list of every participant's allergies and dietary needs before the
+  event, collected through a form we provide.
+  - [ ] Prepare the allergen and dietary needs form for participants.
+- Access to the event photographs.
+- Testimonials from participants after the dinner.
+
+Not included in our fee (as stated in the proposal): venue, photography or
+video production, graphic design, large-scale printing. Serving is done by
+Global Shapers volunteers.
+
 ## Open questions on the sheet
 
 - [ ] Menu names vs plates: "5 dishes" lists 4 savoury + 1 dessert, "6 dishes"
