@@ -31,6 +31,7 @@ update in place and delete what's no longer true.
   a mini story of about 10 minutes, then about 20 minutes to share it, so
   30 minutes per dish: 3 dishes end at 20:00, 4 at 20:30, 5 at 21:00, 6 at
   21:30. Every course is 25 large sharing dishes, one per table of four.
+  The proposal notes that the dinner could run over until 22:00.
 
 - 2026-12-04: Offered the client a guaranteed maximum price on ingredients
   only (in the proposal, and to be discussed in the meeting). The ingredient
@@ -124,8 +125,9 @@ For comparison: Apero 7,705 (77.05 pp); Table service 2 courses 7,820
 - Testimonials from participants after the dinner.
 
 Not included in our fee (as stated in the proposal): venue, photography or
-video production, graphic design, large-scale printing. Serving is done by
-Global Shapers volunteers.
+video production, graphic design, large-scale printing, cleaning of the
+venue (not organised by moku pona). Serving is done by Global Shapers
+volunteers.
 
 ## Open questions on the sheet
 
