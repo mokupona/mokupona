@@ -58,7 +58,7 @@ the day before and 1 decoration.
 | 3      | 3 savoury, no dessert | 4,200       | 630            | 4,830       | 48.30      |
 | 4      | 3 savoury, 1 dessert  | 5,200       | 780            | 5,980       | 59.80      |
 | 5      | 4 savoury, 1 dessert  | 7,090       | 1,063.50       | 8,153.50    | 81.54      |
-| 6      | 6 savoury, 1 dessert  | 8,090       | 1,213.50       | 9,303.50    | 93.04      |
+| 6      | 5 savoury, 1 dessert  | 8,090       | 1,213.50       | 9,303.50    | 93.04      |
 
 4 → 5 dishes is the big step (+2,173.50): it adds a pre-event cooking day
 (2 cooks, CHF 1,000) and a production kitchen (CHF 390).
@@ -86,6 +86,9 @@ For comparison: Apero 7,705 (77.05 pp); Table service 2 courses 7,820
 - 2026-12-04 (Dan): The moku pona surcharge is 10% (the sheet has 15%; it
   was cut to 12% on 2026-12-03, then to 10%). The sheet still needs
   updating; the chart pages and the proposal use 10%.
+- 2026-12-04 (Dan): The 6-dish menu is 5 savoury + 1 dessert (the sheet
+  lists 6 savoury + 1 dessert by mistake). So every extra dish adds one
+  plate, and CHF 500 of ingredients per extra dish holds.
 - 2026-12-03 (Dan): Show a 7-dish menu as a high-end comparison (an
   estimate, see the price table).
 
@@ -103,13 +106,8 @@ Global Shapers volunteers.
 
 ## Open questions on the sheet
 
-- [ ] Menu names vs plates: "5 dishes" lists 4 savoury + 1 dessert, "6 dishes"
-      lists 6 savoury + 1 dessert (7 plates). Which is right?
 - [ ] Ingredient costs are fixed amounts for 100 guests; they need to scale
       if the guest count changes.
-- [ ] Ingredients go up only CHF 500 from 5 to 6 dishes, although the 6-dish
-      menu adds two savoury dishes (4 → 6 as listed). Every other extra dish
-      also costs CHF 500, so this step should be about CHF 1,000.
 - [ ] How much of the Ingredients line is drinks? It covers food and
       non-alcoholic drinks. At 3 drinks a head that could be CHF 500–1,000,
       which leaves only CHF 10–15 per person for food in the 3-dish menu.
