@@ -13,7 +13,8 @@ update in place and delete what's no longer true.
   Also takes a guest count and a testing cost per dish. Claude artifact "Tavolata Cost Scale", private to
   Dan until shared: https://claude.ai/artifact/TU1E2Twgk9wMf6VSNH1MUG
 - Tavolata cost comparison: the same page without the 7-dish estimate and
-  without sliders, showing all four menus (3–6 dishes) side by side. Claude
+  without sliders, showing all four menus (3–6 dishes) side by side, with a
+  stacked area chart (labour + ingredients + other costs = total). Claude
   artifact "Tavolata Cost Comparison", private to Dan until shared:
   https://claude.ai/artifact/1RZR7785nFarusiy4eyNFU
 
