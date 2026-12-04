@@ -20,7 +20,7 @@ update in place and delete what's no longer true.
 - Proposal: "Pre-Davos Dinner Proposal", an 8-page A4 proposal in the style
   of the original "Stories of a changing table" proposal, for the dinner only
   (moku pona alone, no MB Narrative Intelligence storytelling workshop). It
-  proposes the 5-dish menu at CHF 8,360.80 for 100 guests and includes the
+  proposes the 5-dish menu at CHF 8,211.50 for 100 guests and includes the
   cost breakdown. Claude artifact, private to Dan until shared:
   https://claude.ai/artifact/49NGUtoALdXXuoqxQnt8JA
 
@@ -36,15 +36,15 @@ update in place and delete what's no longer true.
 ## Current Tavolata prices (2026-12-03, 100 guests, CHF)
 
 Paid staff counted (serving by client volunteers), testing at CHF 125/dish,
-decoration materials CHF 250, 12% surcharge.
+decoration materials CHF 250, 10% surcharge.
 
 | Dishes | Paid staff | Labour | Total costs | Final price | Per person |
 | ------ | ---------- | ------ | ----------- | ----------- | ---------- |
-| 3      | 4          | 1,700  | 4,325       | 4,844       | 48.44      |
-| 4      | 5          | 2,200  | 5,450       | 6,104       | 61.04      |
-| 5      | 7          | 3,200  | 7,465       | 8,360.80    | 83.61      |
-| 6      | 8          | 3,700  | 8,590       | 9,620.80    | 96.21      |
-| 7 est. | 10         | 4,700  | 10,215      | 11,440.80   | 114.41     |
+| 3      | 4          | 1,700  | 4,325       | 4,757.50    | 47.58      |
+| 4      | 5          | 2,200  | 5,450       | 5,995       | 59.95      |
+| 5      | 7          | 3,200  | 7,465       | 8,211.50    | 82.12      |
+| 6      | 8          | 3,700  | 8,590       | 9,449       | 94.49      |
+| 7 est. | 10         | 4,700  | 10,215      | 11,236.50   | 112.37     |
 
 The 7-dish menu is an estimate for a high-end comparison; it isn't on the
 sheet. It assumes ingredients CHF 4,000 (+500 like each earlier dish), testing
@@ -83,8 +83,9 @@ For comparison: Apero 7,705 (77.05 pp); Table service 2 courses 7,820
 - 2026-12-03 (Dan): Decoration materials (CHF 250) are included in every
   Tavolata menu. The sheet's "Sub-total Other Costs" still leaves them out
   and needs fixing.
-- 2026-12-03 (Dan): The moku pona surcharge is 12%, down from the sheet's
-  15%. The sheet still needs updating; the chart uses 12%.
+- 2026-12-04 (Dan): The moku pona surcharge is 10% (the sheet has 15%; it
+  was cut to 12% on 2026-12-03, then to 10%). The sheet still needs
+  updating; the chart pages and the proposal use 10%.
 - 2026-12-03 (Dan): Show a 7-dish menu as a high-end comparison (an
   estimate, see the price table).
 
