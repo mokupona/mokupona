@@ -33,7 +33,8 @@ update in place and delete what's no longer true.
   for their table and brings it back afterwards, framed as a small game or
   mission. No paid serving staff added to the price.
 
-- 2026-12-04: Run of the evening: hard start at 18:30. Each dish opens with
+- 2026-12-04: Run of the evening: set-up of tables and decorations with the
+  client's volunteers from 17:00 to 18:30, then a hard start at 18:30. Each dish opens with
   a mini story of about 10 minutes, then about 20 minutes to share it, so
   30 minutes per dish: 3 dishes end at 20:00, 4 at 20:30, 5 at 21:00, 6 at
   21:30. Every course is 25 large sharing dishes, one per table of four.
