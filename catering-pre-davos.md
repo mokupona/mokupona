@@ -26,6 +26,10 @@ update in place and delete what's no longer true.
 
 ## Status
 
+- 2026-12-04: Dinner is on Saturday, 16 January 2027, at Winterhilfe Zürich,
+  Limmatstrasse 114, 8005 Zürich (was DasProvisorium, TBC). Venue costs are
+  not in our fee.
+
 - 2026-12-04: The proposal is now moku pona only: a storytelling dinner, no
   separate storytelling workshop and no MB Narrative Intelligence.
 
