@@ -12,13 +12,22 @@ update in place and delete what's no longer true.
   chart of labour, ingredients and total, and a staff table you can edit.
   Also takes a guest count and a testing cost per dish. Claude artifact "Tavolata Cost Scale", private to
   Dan until shared: https://claude.ai/artifact/TU1E2Twgk9wMf6VSNH1MUG
-- Tavolata cost comparison: the same page without the 7-dish estimate and
-  without sliders, showing all four menus (3–6 dishes) side by side, with a
-  stacked area chart (labour + ingredients + other costs = total). Claude
-  artifact "Tavolata Cost Comparison", private to Dan until shared:
+- Pre-Davos cost breakdown: the same page without the 7-dish estimate,
+  sliders or sheet notes, showing all four menus (3–6 dishes) side by side,
+  with a stacked area chart (labour + ingredients + other costs = total).
+  Claude artifact, private to Dan until shared:
   https://claude.ai/artifact/1RZR7785nFarusiy4eyNFU
+- Proposal: "Pre-Davos Dinner Proposal", an 8-page A4 proposal in the style
+  of the original "Stories of a changing table" proposal, for the dinner only
+  (moku pona alone, no MB Narrative Intelligence storytelling workshop). It
+  proposes the 5-dish menu at CHF 8,360.80 for 100 guests and includes the
+  cost breakdown. Claude artifact, private to Dan until shared:
+  https://claude.ai/artifact/49NGUtoALdXXuoqxQnt8JA
 
 ## Status
+
+- 2026-12-04: The proposal is now moku pona only: a storytelling dinner, no
+  separate storytelling workshop and no MB Narrative Intelligence.
 
 - 2026-12-03: Costed for 100 guests. Formats on the sheet: Apero (finger
   food), Tavolata 3/4/5/6 dishes, Table service 2/3 courses. No format chosen
