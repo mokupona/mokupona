@@ -17,14 +17,26 @@ update in place and delete what's no longer true.
   with a stacked area chart (labour + ingredients + other costs = total).
   Claude artifact, private to Dan until shared:
   https://claude.ai/artifact/1RZR7785nFarusiy4eyNFU
-- Proposal: "Pre-Davos Dinner Proposal", an 8-page A4 proposal in the style
+- Proposal: "Pre-Davos Dinner Proposal", a 9-page A4 proposal in the style
   of the original "Stories of a changing table" proposal, for the dinner only
   (moku pona alone, no MB Narrative Intelligence storytelling workshop). It
-  proposes the 5-dish menu at CHF 8,211.50 for 100 guests and includes the
-  cost breakdown. Claude artifact, private to Dan until shared:
+  proposes the 5-dish menu at CHF 8,343.50 for 100 guests and includes the
+  run of the evening, logistics, the guaranteed maximum price on ingredients
+  and the cost breakdown. Claude artifact, private to Dan until shared:
   https://claude.ai/artifact/49NGUtoALdXXuoqxQnt8JA
 
 ## Status
+
+- 2026-12-04: Run of the evening: hard start at 18:30. Each dish opens with
+  a mini story of about 10 minutes, then about 20 minutes to share it, so
+  30 minutes per dish: 3 dishes end at 20:00, 4 at 20:30, 5 at 21:00, 6 at
+  21:30. Every course is 25 large sharing dishes, one per table of four.
+
+- 2026-12-04: Offered the client a guaranteed maximum price on ingredients
+  only (in the proposal, and to be discussed in the meeting). The ingredient
+  amount in the proposal is the ceiling; moku pona covers any overrun;
+  savings are split 50/50 and their share comes off the final invoice;
+  receipts are shared after the dinner. Everything else stays a fixed price.
 
 - 2026-12-04: Dinner is on Saturday, 16 January 2027, at Winterhilfe Zürich,
   Limmatstrasse 114, 8005 Zürich (was DasProvisorium, TBC). Venue costs are
@@ -37,18 +49,21 @@ update in place and delete what's no longer true.
   food), Tavolata 3/4/5/6 dishes, Table service 2/3 courses. No format chosen
   yet.
 
-## Current Tavolata prices (2026-12-03, 100 guests, CHF)
+## Current Tavolata prices (2026-12-04, 100 guests, CHF)
 
 Paid staff counted (serving by client volunteers), testing at CHF 125/dish,
-decoration materials CHF 250, 10% surcharge.
+decoration materials CHF 250, car rentals at CHF 40 each, 10% surcharge.
 
-| Dishes | Paid staff | Labour | Total costs | Final price | Per person |
-| ------ | ---------- | ------ | ----------- | ----------- | ---------- |
-| 3      | 4          | 1,700  | 4,325       | 4,757.50    | 47.58      |
-| 4      | 5          | 2,200  | 5,450       | 5,995       | 59.95      |
-| 5      | 7          | 3,200  | 7,465       | 8,211.50    | 82.12      |
-| 6      | 8          | 3,700  | 8,590       | 9,449       | 94.49      |
-| 7 est. | 10         | 4,700  | 10,215      | 11,236.50   | 112.37     |
+| Dishes | Paid staff | Labour | Car rentals | Total costs | Final price | Per person |
+| ------ | ---------- | ------ | ----------- | ----------- | ----------- | ---------- |
+| 3      | 4          | 1,700  | 2 · 80      | 4,405       | 4,845.50    | 48.46      |
+| 4      | 5          | 2,200  | 2 · 80      | 5,530       | 6,083       | 60.83      |
+| 5      | 7          | 3,200  | 3 · 120     | 7,585       | 8,343.50    | 83.44      |
+| 6      | 8          | 3,700  | 3 · 120     | 8,710       | 9,581       | 95.81      |
+| 7 est. | 10         | 4,700  | 3 · 120     | 10,335      | 11,368.50   | 113.69     |
+
+The interactive "Tavolata Cost Scale" page doesn't include car rentals yet;
+the cost breakdown page and the proposal do.
 
 The 7-dish menu is an estimate for a high-end comparison; it isn't on the
 sheet. It assumes ingredients CHF 4,000 (+500 like each earlier dish), testing
@@ -93,6 +108,10 @@ For comparison: Apero 7,705 (77.05 pp); Table service 2 courses 7,820
 - 2026-12-04 (Dan): The 6-dish menu is 5 savoury + 1 dessert (the sheet
   lists 6 savoury + 1 dessert by mistake). So every extra dish adds one
   plate, and CHF 500 of ingredients per extra dish holds.
+- 2026-12-04 (Dan): Transport is one car rental per trip, CHF 25–40 each
+  (priced at CHF 40): collecting ingredients, taking the prepared food from
+  the production kitchen to the venue (5 dishes or more), and the trip home.
+  So 2 rentals for 3–4 dishes and 3 for 5–6. Not on the sheet yet.
 - 2026-12-03 (Dan): Show a 7-dish menu as a high-end comparison (an
   estimate, see the price table).
 
