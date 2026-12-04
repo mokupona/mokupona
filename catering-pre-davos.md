@@ -38,6 +38,7 @@ update in place and delete what's no longer true.
   a mini story of about 10 minutes, then about 20 minutes to share it, so
   30 minutes per dish: 3 dishes end at 20:00, 4 at 20:30, 5 at 21:00, 6 at
   21:30. Every course is 25 large sharing dishes, one per table of four.
+  Clean-up (kitchen cleared and packed up) at 22:00.
   The proposal notes that the dinner could run over until 22:00.
 
 - 2026-12-04: Offered the client a guaranteed maximum price on ingredients
