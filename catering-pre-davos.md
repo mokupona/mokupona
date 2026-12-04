@@ -27,6 +27,12 @@ update in place and delete what's no longer true.
 
 ## Status
 
+- 2026-12-04: The client's volunteers now only help set up the tables and
+  decorations; serving is ours. In the proposal, serving staff reads
+  "participants": at each course one participant collects the sharing dish
+  for their table and brings it back afterwards, framed as a small game or
+  mission. No paid serving staff added to the price.
+
 - 2026-12-04: Run of the evening: hard start at 18:30. Each dish opens with
   a mini story of about 10 minutes, then about 20 minutes to share it, so
   30 minutes per dish: 3 dishes end at 20:00, 4 at 20:30, 5 at 21:00, 6 at
@@ -126,8 +132,9 @@ For comparison: Apero 7,705 (77.05 pp); Table service 2 courses 7,820
 
 Not included in our fee (as stated in the proposal): venue, photography or
 video production, graphic design, large-scale printing, cleaning of the
-venue (not organised by moku pona). Serving is done by Global Shapers
-volunteers.
+venue (not organised by moku pona). Global Shapers volunteers help set up
+the tables and decorations; serving is organised by moku pona, with
+participants collecting the dishes for their table.
 
 ## Open questions on the sheet
 
