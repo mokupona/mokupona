@@ -46,7 +46,7 @@ update in place and delete what's no longer true.
   3 dishes 5,175.50 · 4 dishes 6,413 · 5 dishes 10,272 · 6 dishes 11,509.50.
 - 2026-12-09: New "Service options" page in the proposal for the 5-dish
   menu: full service (6 chefs + 5 wait staff on the day) CHF 12,472;
-  shared-plate table service (4 chefs + 5 wait staff) CHF 11,372;
+  shared-plate table service (5 chefs + 5 wait staff) CHF 11,922;
   participant shared-plate service (4 chefs) CHF 10,272. Wait staff at
   CHF 200 each. In participant service the guests take turns collecting
   each shared plate and get a piece of a riddle each time; together the
@@ -192,6 +192,9 @@ For comparison: Apero 7,705 (77.05 pp); Table service 2 courses 7,820
   (priced at CHF 40): collecting ingredients, taking the prepared food from
   the production kitchen to the venue (5 dishes or more), and the trip home.
   So 2 rentals for 3–4 dishes and 3 for 5–6. Not on the sheet yet.
+- 2026-12-09 (Dan): For five dishes, 4 chefs on the day is the base. Any
+  more are extra: +1 for shared-plate table service (5 chefs), +2 for full
+  service (6 chefs). Participant service stays at 4.
 - 2026-12-03 (Dan): Show a 7-dish menu as a high-end comparison (an
   estimate, see the price table).
 
