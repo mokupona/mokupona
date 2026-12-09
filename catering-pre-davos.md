@@ -34,6 +34,11 @@ update in place and delete what's no longer true.
 
 ## Status
 
+- 2026-12-09: The 4-dish menu now has one pre-cooking day (2 prep cooks,
+  one small-kitchen day, CHF 421.59) and a third car rental for taking the
+  food from the production kitchen to the venue. 4 dishes: CHF 8,020.75
+  (CHF 80.21 pp), was CHF 6,413.
+
 - 2026-12-09: Proposal updated. Wine CHF 450 added to every menu. From five
   dishes there are two pre-cooking days (2 prep cooks each day) in the small
   production kitchen (CHF 421.59/day incl. VAT). Decoration staff removed,
