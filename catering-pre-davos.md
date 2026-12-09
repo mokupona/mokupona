@@ -35,6 +35,11 @@ update in place and delete what's no longer true.
 
 ## Status
 
+- 2026-12-09: Wine raised to CHF 500. Proposal prices (5 dishes):
+  full service CHF 13,326.41 (15% surcharge), table service CHF 11,977
+  (proposed), participant service CHF 10,767. The full service pricing page
+  still uses CHF 450.
+
 - 2026-12-09: Full service now carries a 15% surcharge (the others stay at
   10%): CHF 13,268.91 (CHF 132.69 pp). "Shared-plate table service" is
   now called "Table service" in the proposal (still shared plates).
