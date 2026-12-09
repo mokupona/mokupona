@@ -21,9 +21,10 @@ update in place and delete what's no longer true.
   of the original "Stories of a changing table" proposal, for the dinner only
   (moku pona alone, no MB Narrative Intelligence storytelling workshop). It
   proposes the 5-dish menu with participant shared-plate service at
-  CHF 10,272 for 100 guests and includes the dinner schedule, the cost
-  breakdown with the guaranteed maximum price on ingredients, and a page
-  comparing three service options. Claude artifact, private to Dan until shared:
+  CHF 10,272 for 100 guests. It has the dinner schedule, a service options
+  page (three services, staff and the riddle), a cost-by-service chart with
+  the guaranteed maximum price on ingredients, and the full breakdown by
+  service. No other menu sizes. Claude artifact, private to Dan until shared:
   https://claude.ai/artifact/49NGUtoALdXXuoqxQnt8JA
 
 - Full service pricing: adjustable page for the 5-dish menu comparing
@@ -33,6 +34,9 @@ update in place and delete what's no longer true.
   until shared: https://claude.ai/artifact/SePtwcLFZ7Yu4gucSNuetV
 
 ## Status
+
+- 2026-12-09: Settled on 5 dishes. The proposal no longer compares 3–6
+  dishes; its full breakdown now compares the three services for 5 dishes.
 
 - 2026-12-09: The 4-dish menu now has one pre-cooking day (2 prep cooks,
   one small-kitchen day, CHF 421.59) and a third car rental for taking the
