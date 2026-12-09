@@ -35,6 +35,10 @@ update in place and delete what's no longer true.
 
 ## Status
 
+- 2026-12-09: Full service now carries a 15% surcharge (the others stay at
+  10%): CHF 13,268.91 (CHF 132.69 pp). "Shared-plate table service" is
+  now called "Table service" in the proposal (still shared plates).
+
 - 2026-12-09: The proposed service is now shared-plate table service
   (5 chefs + 5 wait staff): CHF 11,922 (CHF 119.22 pp).
 - 2026-12-09: Chapters are now 1 Landscape, 2 Culture, 3 Scale (with the
