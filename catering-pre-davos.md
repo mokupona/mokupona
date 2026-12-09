@@ -26,8 +26,8 @@ update in place and delete what's no longer true.
   https://claude.ai/artifact/49NGUtoALdXXuoqxQnt8JA
 
 - Full service pricing: adjustable page for the 5-dish menu comparing
-  participant service, full service (extra chefs and wait staff) and full
-  service with a second pre-cooking day, as three bars. Claude artifact, private to Dan
+  participant service and full service (extra chefs and wait staff), each
+  with one or two pre-cooking days, as four bars. Claude artifact, private to Dan
   until shared: https://claude.ai/artifact/SePtwcLFZ7Yu4gucSNuetV
 
 ## Status
@@ -35,7 +35,8 @@ update in place and delete what's no longer true.
 - 2026-12-09: No paid decoration staff: the client's volunteers help with
   the decorations. Decoration materials go up to CHF 300. On the full
   service page that gives CHF 8,215.39 (CHF 82.15 pp) for participant
-  service, CHF 10,195.39 (CHF 101.95 pp) for full service and
+  service, CHF 9,781.29 (CHF 97.81 pp) for participant service with a
+  second pre-cooking day, CHF 10,195.39 (CHF 101.95 pp) for full service and
   CHF 11,761.29 (CHF 117.61 pp) for full service with a second pre-cooking
   day. The proposal
   and the cost breakdown page still have 1 decoration staff (CHF 200) and
