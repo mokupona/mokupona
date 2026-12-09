@@ -59,7 +59,8 @@ update in place and delete what's no longer true.
 - 2026-12-09: New "Service options" page in the proposal for the 5-dish
   menu: full service (6 chefs + 6 wait staff on the day) CHF 12,692;
   shared-plate table service (5 chefs + 5 wait staff) CHF 11,922;
-  participant shared-plate service (4 chefs) CHF 10,272. Wait staff at
+  participant shared-plate service (4 chefs + 2 wait staff for the wine)
+  CHF 10,712. Wait staff at
   CHF 200 each. In participant service the guests take turns collecting
   each shared plate and get a piece of a riddle each time; together the
   pieces uncover an answer that opens a discussion on climate resilience,
