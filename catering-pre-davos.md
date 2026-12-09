@@ -32,6 +32,13 @@ update in place and delete what's no longer true.
 
 ## Status
 
+- 2026-12-09: No paid decoration staff: the client's volunteers help with
+  the decorations. Decoration materials go up to CHF 300. On the full
+  service page that gives CHF 8,215.39 (CHF 82.15 pp) for participant
+  service and CHF 10,195.39 (CHF 101.95 pp) for full service. The proposal
+  and the cost breakdown page still have 1 decoration staff (CHF 200) and
+  CHF 250 of materials.
+
 - 2026-12-08: The client asked for the price of full service on the 5-dish
   menu. Full service needs at least 2 more chefs (CHF 500 each) and 4 wait
   staff (CHF 200 each): CHF 10,360.39 (CHF 103.60 pp) vs CHF 8,380.39
