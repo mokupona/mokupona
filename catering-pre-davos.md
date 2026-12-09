@@ -57,7 +57,7 @@ update in place and delete what's no longer true.
   decoration materials CHF 300. Menu prices (participant service, CHF):
   3 dishes 5,175.50 · 4 dishes 6,413 · 5 dishes 10,272 · 6 dishes 11,509.50.
 - 2026-12-09: New "Service options" page in the proposal for the 5-dish
-  menu: full service (6 chefs + 5 wait staff on the day) CHF 12,472;
+  menu: full service (6 chefs + 6 wait staff on the day) CHF 12,692;
   shared-plate table service (5 chefs + 5 wait staff) CHF 11,922;
   participant shared-plate service (4 chefs) CHF 10,272. Wait staff at
   CHF 200 each. In participant service the guests take turns collecting
