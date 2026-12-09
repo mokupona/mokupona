@@ -20,8 +20,8 @@ update in place and delete what's no longer true.
 - Proposal: "Pre-Davos Dinner Proposal", a 10-page A4 proposal in the style
   of the original "Stories of a changing table" proposal, for the dinner only
   (moku pona alone, no MB Narrative Intelligence storytelling workshop). It
-  proposes the 5-dish menu with participant shared-plate service at
-  CHF 10,272 for 100 guests. It has the dinner schedule, a service options
+  proposes the 5-dish menu with shared-plate table service at CHF 11,922
+  for 100 guests. It has the dinner schedule, a service options
   page (three services, staff and the riddle), a cost-by-service chart with
   the guaranteed maximum price on ingredients, and the full breakdown by
   service. No other menu sizes. Claude artifact, private to Dan until shared:
@@ -34,6 +34,14 @@ update in place and delete what's no longer true.
   until shared: https://claude.ai/artifact/SePtwcLFZ7Yu4gucSNuetV
 
 ## Status
+
+- 2026-12-09: The proposed service is now shared-plate table service
+  (5 chefs + 5 wait staff): CHF 11,922 (CHF 119.22 pp).
+- 2026-12-09: Chapters are now 1 Landscape, 2 Culture, 3 Scale (with the
+  soy example), 4 Seasons (new course: connecting with the seasons),
+  5 Transformation (old techniques today to reduce food waste and make the
+  most of harvests), 6 Seeds (not a course: a seed for guests to take home,
+  with the closing question at 21:00).
 
 - 2026-12-09: Settled on 5 dishes. The proposal no longer compares 3–6
   dishes; its full breakdown now compares the three services for 5 dishes.
