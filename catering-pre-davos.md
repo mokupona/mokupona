@@ -17,12 +17,13 @@ update in place and delete what's no longer true.
   with a stacked area chart (labour + ingredients + other costs = total).
   Claude artifact, private to Dan until shared:
   https://claude.ai/artifact/1RZR7785nFarusiy4eyNFU
-- Proposal: "Pre-Davos Dinner Proposal", a 9-page A4 proposal in the style
+- Proposal: "Pre-Davos Dinner Proposal", a 10-page A4 proposal in the style
   of the original "Stories of a changing table" proposal, for the dinner only
   (moku pona alone, no MB Narrative Intelligence storytelling workshop). It
-  proposes the 5-dish menu at CHF 8,343.50 for 100 guests and includes the
-  run of the evening, logistics, the guaranteed maximum price on ingredients
-  and the cost breakdown. Claude artifact, private to Dan until shared:
+  proposes the 5-dish menu with participant shared-plate service at
+  CHF 10,272 for 100 guests and includes the dinner schedule, the cost
+  breakdown with the guaranteed maximum price on ingredients, and a page
+  comparing three service options. Claude artifact, private to Dan until shared:
   https://claude.ai/artifact/49NGUtoALdXXuoqxQnt8JA
 
 - Full service pricing: adjustable page for the 5-dish menu comparing
@@ -32,6 +33,22 @@ update in place and delete what's no longer true.
   until shared: https://claude.ai/artifact/SePtwcLFZ7Yu4gucSNuetV
 
 ## Status
+
+- 2026-12-09: Proposal updated. Wine CHF 450 added to every menu. From five
+  dishes there are two pre-cooking days (2 prep cooks each day) in the small
+  production kitchen (CHF 421.59/day incl. VAT). Decoration staff removed,
+  decoration materials CHF 300. Menu prices (participant service, CHF):
+  3 dishes 5,175.50 · 4 dishes 6,413 · 5 dishes 10,272 · 6 dishes 11,509.50.
+- 2026-12-09: New "Service options" page in the proposal for the 5-dish
+  menu: full service (6 chefs + 5 wait staff on the day) CHF 12,472;
+  shared-plate table service (4 chefs + 5 wait staff) CHF 11,372;
+  participant shared-plate service (4 chefs) CHF 10,272. Wait staff at
+  CHF 200 each. In participant service the guests take turns collecting
+  each shared plate and get a piece of a riddle each time; together the
+  pieces uncover an answer that opens a discussion on climate resilience,
+  adaptation and hope.
+- The "Pre-Davos cost breakdown" page and the "Tavolata Cost Scale" page
+  don't have these changes yet.
 
 - 2026-12-09: The client now also wants wine: CHF 450, added to food and
   drinks on the full service page (not in the proposal, which says
