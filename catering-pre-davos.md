@@ -27,10 +27,26 @@ update in place and delete what's no longer true.
 
 - Full service pricing: adjustable page for the 5-dish menu comparing
   participant service and full service (extra chefs and wait staff), each
-  with one or two pre-cooking days, as four bars. Claude artifact, private to Dan
+  with one pre-cooking day in the small or the big production kitchen, as
+  four bars, plus a note on the cost of a second pre-cooking day. Claude artifact, private to Dan
   until shared: https://claude.ai/artifact/SePtwcLFZ7Yu4gucSNuetV
 
 ## Status
+
+- 2026-12-09: Two production kitchen options for one pre-cooking day:
+  small (Klein) CHF 421.59/day incl. 8.6% VAT with 2 prep cooks, big
+  (Gross) CHF 648.60/day incl. VAT with 4 prep cooks. Prices on the full
+  service page (CHF, 10% surcharge):
+
+  | Service     | Small kitchen | Big kitchen |
+  | ----------- | ------------- | ----------- |
+  | Participant | 8,213.25      | 9,562.96    |
+  | Full        | 10,193.25     | 11,542.96   |
+
+  A second pre-cooking day in the small kitchen (2 prep cooks + another
+  day) adds about CHF 1,420 before surcharge (CHF 1,563.75 with it). Two
+  days in the small kitchen (CHF 2,843.18) cost more than one day in the
+  big kitchen (CHF 2,648.60) for the same 4 cook-days.
 
 - 2026-12-09: No paid decoration staff: the client's volunteers help with
   the decorations. Decoration materials go up to CHF 300. On the full
