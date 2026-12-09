@@ -33,6 +33,15 @@ update in place and delete what's no longer true.
 
 ## Status
 
+- 2026-12-09: The client now also wants wine: CHF 450, added to food and
+  drinks on the full service page (not in the proposal, which says
+  non-alcoholic drinks). With wine, the prices are (CHF, 10% surcharge):
+
+  | Service     | Small kitchen | Big kitchen |
+  | ----------- | ------------- | ----------- |
+  | Participant | 8,708.25      | 10,057.96   |
+  | Full        | 10,688.25     | 12,037.96   |
+
 - 2026-12-09: Two production kitchen options for one pre-cooking day:
   small (Klein) CHF 421.59/day incl. 8.6% VAT with 2 prep cooks, big
   (Gross) CHF 648.60/day incl. VAT with 4 prep cooks. Prices on the full
