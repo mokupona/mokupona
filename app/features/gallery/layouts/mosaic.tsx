@@ -192,6 +192,7 @@ function MosaicWall({
 export function MosaicGallery({
   images,
   variant = "page",
+  showFullSize = false,
 }: GalleryLayoutProps) {
   const t = useText();
   const isSection = variant === "section";
@@ -209,6 +210,7 @@ export function MosaicGallery({
       startIndex={openedAt}
       open={open}
       onOpenChange={setOpen}
+      showFullSize={showFullSize}
     />
   );
 

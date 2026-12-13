@@ -389,7 +389,12 @@ export async function replaceLiveDataTables(
         creators.map((user) => [user.email.toLowerCase(), user.id]),
       );
 
-      // children before parents, so no Restrict relation can object
+      // children before parents, so no Restrict relation can object.
+      // The guest albums aren't part of the copy (their photos are for the
+      // guests of this site's dinners), but they hang off the events and
+      // images being replaced, so they go too.
+      await tx.guestAlbumImage.deleteMany();
+      await tx.guestAlbum.deleteMany();
       await tx.eventGalleryImage.deleteMany();
       await tx.eventResponse.deleteMany();
       await tx.event.deleteMany();

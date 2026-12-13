@@ -303,6 +303,7 @@ export async function deleteEventsInTx(
       formId: true,
       imageId: true,
       galleryImages: { select: { imageId: true } },
+      guestAlbum: { select: { photos: { select: { imageId: true } } } },
     },
   });
   if (events.length === 0) return [];
@@ -312,6 +313,8 @@ export async function deleteEventsInTx(
   const imageIds = events.flatMap((event) => [
     ...(event.imageId ? [event.imageId] : []),
     ...event.galleryImages.map((link) => link.imageId),
+    // the guest album goes with the event (the relation cascades)
+    ...(event.guestAlbum?.photos.map((photo) => photo.imageId) ?? []),
   ]);
 
   await tx.formSubmission.deleteMany({

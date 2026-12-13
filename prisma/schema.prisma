@@ -172,6 +172,8 @@ model Event {
 
   galleryImages EventGalleryImage[]
 
+  guestAlbum GuestAlbum?
+
   volunteers Volunteer[]
 
   checklistItems EventChecklistItem[]
@@ -408,6 +410,7 @@ model Image {
   boardMember  BoardMember?
   volunteer    Volunteer?
   galleryLinks EventGalleryImage[]
+  guestAlbumLinks GuestAlbumImage[]
 }
 
 // Grants one image membership in one event's gallery. Deleting a link
@@ -430,6 +433,53 @@ model EventGalleryImage {
   // one membership per (event, image) pair — re-adding is idempotent
   @@unique([eventId, imageId])
   @@index([eventId])
+  @@index([imageId])
+}
+
+// The private photo album of one dinner, for the guests who were there: the
+// admins stage the photos at /admin/events/<id>/photos and send the guests
+// the link (/events/<id>/photos) and the password. Each photo can also be
+// made public, which links the same image into the event's public gallery
+// (EventGalleryImage); the album itself is never listed anywhere.
+model GuestAlbum {
+  id              String  @id @default(cuid())
+  // the one password every guest of the dinner shares, scrypt-hashed
+  // (app/features/guest-album/access.server.ts)
+  passwordHash    String
+  // bumped with every new password, so a guest who unlocked the album with
+  // the old one has to enter the new one
+  passwordVersion Int     @default(1)
+  // false while the admins are still staging the photos: guests then see
+  // that the album isn't ready, password or not. Staff always see it.
+  open            Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  eventId String @unique
+
+  photos GuestAlbumImage[]
+}
+
+// One photo in a guest album, like EventGalleryImage is one in a public
+// gallery. Removing it releases the image once nothing else points at it.
+model GuestAlbumImage {
+  id       String  @id @default(cuid())
+  caption  String?
+  position Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  album   GuestAlbum @relation(fields: [albumId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  albumId String
+
+  image   Image  @relation(fields: [imageId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  imageId String
+
+  @@unique([albumId, imageId])
+  @@index([albumId])
   @@index([imageId])
 }
 
