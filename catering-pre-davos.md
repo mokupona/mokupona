@@ -35,6 +35,11 @@ update in place and delete what's no longer true.
 
 ## Status
 
+- 2026-12-13: Pricing Google Sheet created in the moku pona Drive folder
+  (https://docs.google.com/spreadsheets/d/1GlJN6danHbcw2N_FNx1xz7J8_etoUtpJmrZgPOT4QA0).
+  Options at the top (service, kitchen, prep days, dishes, guests, wine);
+  defaults match the proposal (table service CHF 11,977).
+
 - 2026-12-09: Wine raised to CHF 500. Proposal prices (5 dishes):
   full service CHF 13,326.41 (15% surcharge), table service CHF 11,977
   (proposed), participant service CHF 10,767. The full service pricing page
