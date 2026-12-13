@@ -8,8 +8,11 @@ const event = {
   description: "Event description",
   menuDescription: "Seasonal menu",
   donationDescription: "Pay what you can",
+  recap: null,
   date: new Date("2026-07-12T17:30:00.000Z"),
   slots: 12,
+  showSeatsLeft: false,
+  signupsClosedAt: null,
   published: true,
   price: 30,
   studentDiscount: 10,
@@ -19,6 +22,10 @@ const event = {
   confirmedMailMessage: null,
   waitlistMailSubject: null,
   waitlistMailMessage: null,
+  paymentReminderMailSubject: null,
+  paymentReminderMailMessage: null,
+  twintFeePercent: 1.5,
+  twintFeeFixedRappen: 30,
   image: {
     id: "image-id",
     storageKey: "abc123",
@@ -55,6 +62,7 @@ describe("event view-model mapping", () => {
       price: event.price,
       slots: event.slots,
       published: true,
+      signupsClosed: false,
       addressLine: "8003 zürich",
       galleryImageCount: 4,
     });
@@ -72,6 +80,16 @@ describe("event view-model mapping", () => {
       vegetarianDiscount: 5,
     });
     expect(detail).not.toHaveProperty("galleryImageCount");
+  });
+
+  it("tells both views once the signups are closed", () => {
+    const closed = {
+      ...event,
+      signupsClosedAt: new Date("2026-07-01T09:00:00.000Z"),
+    };
+
+    expect(toEventCardModel(closed).signupsClosed).toBe(true);
+    expect(toEventDetailModel(closed).signupsClosed).toBe(true);
   });
 
   it("renders the event texts from Markdown, and strips it for the card", () => {
@@ -93,5 +111,15 @@ describe("event view-model mapping", () => {
     );
     expect(detail.menuHtml).toBeNull();
     expect(detail.donationHtml).toBeNull();
+    expect(detail.recapHtml).toBeNull();
+  });
+
+  it("renders the recap, and leaves a blank one out", () => {
+    expect(
+      toEventDetailModel({ ...event, recap: "What a **night**." }).recapHtml,
+    ).toBe("<p>What a <strong>night</strong>.</p>");
+    expect(
+      toEventDetailModel({ ...event, recap: " \n " }).recapHtml,
+    ).toBeNull();
   });
 });

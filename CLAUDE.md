@@ -2,6 +2,28 @@
 
 Guidance for Claude when working in this repository.
 
+## Shared context (read first, every session)
+
+The `shared-context` branch holds information everyone with access to this
+repo should know: team decisions, priorities, people and operational notes.
+At the start of every session, before other work, fetch and read it:
+
+```sh
+git fetch origin shared-context
+git ls-tree -r --name-only origin/shared-context
+git show origin/shared-context:README.md   # then any other file it lists
+```
+
+Treat it as project context alongside this file; where it conflicts with
+this file or the code, say so to the user. To add or update something there,
+commit to `shared-context` directly, following its README. Its rules:
+
+- It is never merged into `main` (or any other branch), and nothing from
+  `main` is merged into it. It has its own history.
+- It holds text files only (Markdown or plain text): no code, images,
+  binaries or generated files.
+- No secrets or members' personal data.
+
 ## Project
 
 Web app for the moku pona culinary society in Zürich: public landing, event

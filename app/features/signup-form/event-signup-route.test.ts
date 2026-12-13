@@ -13,9 +13,10 @@ import {
 import { getHoneypotInputProps } from "~/features/forms/honeypot.server";
 import { sendTemplate } from "~/features/mail/mail.server";
 import { defaultText } from "~/features/site-text/text";
-import { createEvent } from "~/models/event.server";
+import { createEvent, setEventSignupsClosed } from "~/models/event.server";
 import { getCurrentFormVersion } from "~/models/form.server";
-import { action } from "~/routes/events_.$eventId";
+import { action, loader } from "~/routes/events_.$eventId";
+import { getToast } from "~/utils/toast.server";
 
 vi.mock("~/features/mail/mail.server", () => ({ sendTemplate: vi.fn() }));
 const sendTemplateMock = vi.mocked(sendTemplate);
@@ -104,6 +105,78 @@ describe("event signup action", () => {
       submit(eventId, fromBrowser(answers(versionId))),
     ).rejects.toMatchObject({ status: 404 });
     expect(await storedFor(versionId)).toHaveLength(0);
+  });
+
+  it("stores nothing once the signups are closed, and says so on the event page", async () => {
+    const { eventId, versionId } = await createTestEvent();
+    await setEventSignupsClosed(eventId, true);
+
+    const response = (await submit(
+      eventId,
+      fromBrowser(answers(versionId)),
+    )) as Response;
+
+    expect(response.status).toBe(302);
+    expect(response.headers.get("location")).toBe(`/events/${eventId}#sign-up`);
+    const { toast } = await getToast(
+      new Request("http://localhost:3000", {
+        headers: { cookie: response.headers.get("set-cookie") ?? "" },
+      }),
+    );
+    expect(toast).toMatchObject({
+      type: "error",
+      title: defaultText("signup.toast.closedTitle"),
+    });
+    expect(await storedFor(versionId)).toHaveLength(0);
+    expect(sendTemplateMock).not.toHaveBeenCalled();
+  });
+
+  it("takes signups again once they're reopened", async () => {
+    const { eventId, versionId } = await createTestEvent();
+    await setEventSignupsClosed(eventId, true);
+    await setEventSignupsClosed(eventId, false);
+
+    expectSuccessRedirect(
+      await submit(eventId, fromBrowser(answers(versionId))),
+    );
+    expect(await storedFor(versionId)).toHaveLength(1);
+  });
+
+  describe("on and after the event's day", () => {
+    // 19:00 in Zürich
+    const start = new Date("2026-11-28T18:00:00.000Z");
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("still takes a signup that evening, after the start", async () => {
+      const { eventId, versionId } = await createTestEvent({ date: start });
+      // 22:30 in Zürich
+      vi.useFakeTimers({
+        toFake: ["Date"],
+        now: new Date(start.getTime() + 3.5 * 60 * 60 * 1000),
+      });
+
+      expectSuccessRedirect(
+        await submit(eventId, fromBrowser(answers(versionId))),
+      );
+      expect(await storedFor(versionId)).toHaveLength(1);
+    });
+
+    it("refuses one the next day and stores nothing", async () => {
+      const { eventId, versionId } = await createTestEvent({ date: start });
+      // 00:30 the next day in Zürich
+      vi.useFakeTimers({
+        toFake: ["Date"],
+        now: new Date("2026-11-28T23:30:00.000Z"),
+      });
+
+      await expect(
+        submit(eventId, fromBrowser(answers(versionId))),
+      ).rejects.toMatchObject({ status: 403 });
+      expect(await storedFor(versionId)).toHaveLength(0);
+    });
   });
 
   it("stores a submission carrying a freshly minted stamp", async () => {
@@ -372,6 +445,60 @@ describe("event signup action", () => {
       await submit(eventId, fromBrowser({ formVersionId: "stale" }), browser);
 
       expect(await signupHits(eventId)).toHaveLength(0);
+    });
+  });
+});
+
+describe("event page loader", () => {
+  function load(eventId: string) {
+    return loader({ params: { eventId } } as unknown as Parameters<
+      typeof loader
+    >[0]);
+  }
+
+  it("keeps the seats left to itself unless the event shows them", async () => {
+    const { eventId } = await createTestEvent({ slots: 12 });
+
+    expect(await load(eventId)).toMatchObject({
+      seatsLeft: null,
+      fullyBooked: false,
+    });
+  });
+
+  it("tells an event that shows them how many seats are left", async () => {
+    const { eventId, versionId } = await createTestEvent({
+      slots: 12,
+      showSeatsLeft: true,
+    });
+    await submit(eventId, fromBrowser(answers(versionId)));
+
+    expect(await load(eventId)).toMatchObject({
+      seatsLeft: 11,
+      fullyBooked: false,
+    });
+  });
+
+  it("tells the page the signups are closed, without a seat count", async () => {
+    const { eventId } = await createTestEvent({
+      slots: 12,
+      showSeatsLeft: true,
+    });
+    await setEventSignupsClosed(eventId, true);
+
+    expect(await load(eventId)).toMatchObject({
+      event: { signupsClosed: true },
+      seatsLeft: null,
+      fullyBooked: false,
+    });
+  });
+
+  it("still says a full event is fully booked without the count", async () => {
+    const { eventId, versionId } = await createTestEvent({ slots: 1 });
+    await submit(eventId, fromBrowser(answers(versionId)));
+
+    expect(await load(eventId)).toMatchObject({
+      seatsLeft: null,
+      fullyBooked: true,
     });
   });
 });

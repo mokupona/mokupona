@@ -28,7 +28,14 @@ const FALLBACK_ASPECT = 3 / 2;
 const ARROW_CLASS =
   "bg-card/90 text-foreground hover:bg-card z-10 top-1/2 -translate-y-1/2 shadow-md backdrop-blur-sm";
 
-function GallerySlide({ image }: { image: GalleryImageModel }) {
+function GallerySlide({
+  image,
+  showFullSize,
+}: {
+  image: GalleryImageModel;
+  showFullSize: boolean;
+}) {
+  const t = useText();
   const config = useImageConfig();
   const { width, height } = image.image;
   const size = framedSize(image.image);
@@ -85,6 +92,17 @@ function GallerySlide({ image }: { image: GalleryImageModel }) {
           />
         ) : null}
       </div>
+      {showFullSize && image.image.id ? (
+        // the stored file, whole: what a guest saves to keep
+        <a
+          href={`/file/${image.image.id}`}
+          target="_blank"
+          rel="noreferrer"
+          className="text-muted-foreground hover:text-foreground focus-visible:ring-ring w-fit text-sm underline underline-offset-4 transition-colors focus-visible:ring-2 focus-visible:outline-hidden"
+        >
+          {t("gallery.lightbox.fullSize")}
+        </a>
+      ) : null}
       {image.caption || event ? (
         <div className="text-foreground/80 flex flex-col gap-1 text-sm">
           {image.caption ? (
@@ -112,11 +130,14 @@ export function GalleryLightbox({
   startIndex,
   open,
   onOpenChange,
+  showFullSize = false,
 }: {
   images: GalleryImageModel[];
   startIndex: number;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** a link to the whole stored file under each photo, to save it */
+  showFullSize?: boolean;
 }) {
   const t = useText();
 
@@ -130,7 +151,7 @@ export function GalleryLightbox({
           <CarouselContent>
             {images.map((image) => (
               <CarouselItem key={image.id}>
-                <GallerySlide image={image} />
+                <GallerySlide image={image} showFullSize={showFullSize} />
               </CarouselItem>
             ))}
           </CarouselContent>

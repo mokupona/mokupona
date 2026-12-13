@@ -77,15 +77,26 @@ export function EventPriceFact({
 export function EventSeatsFact({
   slots,
   seatsLeft = null,
+  fullyBooked = false,
+  signupsClosed = false,
 }: {
   slots: number;
-  /** Omitted where the page doesn't know how many seats are taken. */
+  /**
+   * Omitted where the page doesn't know how many seats are taken, or the
+   * event keeps the count to itself.
+   */
   seatsLeft?: number | null;
+  /** Known even where the count isn't shown. */
+  fullyBooked?: boolean;
+  /** Says so instead of the seats: a closed event has no waiting list either. */
+  signupsClosed?: boolean;
 }) {
   const t = useText();
   let label = t("events.facts.seats", { slots });
-  if (seatsLeft === 0) label = t("events.facts.fullyBooked");
-  else if (seatsLeft !== null) {
+  if (signupsClosed) label = t("events.facts.signupsClosed");
+  else if (fullyBooked || seatsLeft === 0) {
+    label = t("events.facts.fullyBooked");
+  } else if (seatsLeft !== null) {
     label = t("events.facts.seatsLeft", { left: seatsLeft, slots });
   }
 

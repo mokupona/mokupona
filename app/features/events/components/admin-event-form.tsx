@@ -13,7 +13,12 @@ import type { AddressOptionModel } from "../view-models";
 
 import { CoverPhotoField } from "./cover-photo-field";
 
-import { Field, SelectField, TextareaField } from "~/components/forms";
+import {
+  CheckboxField,
+  Field,
+  SelectField,
+  TextareaField,
+} from "~/components/forms";
 import { BackLink, pageTitleClassName } from "~/components/section";
 import { SectionNav } from "~/components/section-nav";
 import { SignupFormBuilder } from "~/components/signup-form-builder";
@@ -25,16 +30,19 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
+import { useMailImagePaste } from "~/features/mail/admin-image-paste";
+import { MailDraftTools } from "~/features/mail/admin-mail-draft-tools";
 import {
   defaultSignupMailCopy,
   SIGNUP_MAIL_PLACEHOLDERS,
   type SignupMailCopy,
+  type SignupMailKind,
 } from "~/features/signup-form/confirmation-mail";
 import type { AnswerCountsByFieldKey } from "~/features/signup-form/read.server";
 import { useText } from "~/features/site-text/site-text-context";
 import { cn } from "~/lib/utils";
 import type { ImageDisplaySource } from "~/shared/image";
-import { MARKDOWN_HINT } from "~/shared/markdown-hint";
+import { MAIL_MARKDOWN_HINT, MARKDOWN_HINT } from "~/shared/markdown-hint";
 
 type FieldsetOf<Schema extends z.ZodType> = {
   [K in keyof z.input<Schema>]-?: FieldMetadata<z.input<Schema>[K]>;
@@ -60,6 +68,7 @@ type AdminEventFormProps = {
 
 const SECTIONS = [
   { id: "section-basics", label: "Basics" },
+  { id: "section-recap", label: "After the dinner" },
   { id: "section-photo", label: "Photo" },
   { id: "section-menu-donation", label: "Menu & donation" },
   { id: "section-schedule-pricing", label: "Schedule & pricing" },
@@ -96,15 +105,18 @@ function SignupMailCopyFields({
   subject,
   message,
   defaults,
+  status,
 }: {
   legend: string;
   description: string;
   subject: AdminEventFormProps["fields"]["confirmedMailSubject"];
   message: AdminEventFormProps["fields"]["confirmedMailMessage"];
   defaults: SignupMailCopy;
+  status: SignupMailKind;
 }) {
   const form = useFormMetadata();
   const isBlank = !subject.value && !message.value;
+  const imagePaste = useMailImagePaste();
 
   return (
     <fieldset className="flex flex-col gap-4 border-t pt-5 first:border-t-0 first:pt-0">
@@ -124,15 +136,27 @@ function SignupMailCopyFields({
         errors={subject.errors}
       />
 
-      <TextareaField
-        labelProps={{ children: "Message" }}
-        description={MARKDOWN_HINT}
-        textareaProps={{
-          ...getTextareaProps(message),
-          placeholder: defaults.message,
-          rows: 7,
-        }}
-        errors={message.errors}
+      <div className="flex flex-col gap-1">
+        <TextareaField
+          labelProps={{ children: "Message" }}
+          description={MAIL_MARKDOWN_HINT}
+          textareaProps={{
+            ...getTextareaProps(message),
+            ...imagePaste.handlers,
+            placeholder: defaults.message,
+            rows: 7,
+          }}
+          errors={message.errors}
+        />
+        {imagePaste.status}
+      </div>
+
+      <MailDraftTools
+        kind="signup"
+        status={status}
+        subjectName={subject.name}
+        messageName={message.name}
+        defaultOpen={false}
       />
 
       {isBlank ? (
@@ -177,6 +201,7 @@ function SignupMailFields({
         subject={fields.confirmedMailSubject}
         message={fields.confirmedMailMessage}
         defaults={defaults.confirmed}
+        status="confirmed"
       />
 
       <SignupMailCopyFields
@@ -185,6 +210,7 @@ function SignupMailFields({
         subject={fields.waitlistMailSubject}
         message={fields.waitlistMailMessage}
         defaults={defaults.waitlisted}
+        status="waitlisted"
       />
 
       <div className="flex flex-col gap-2 border-t pt-5 text-sm">
@@ -301,6 +327,22 @@ export function AdminEventForm({
           </SectionCard>
 
           <SectionCard
+            id="section-recap"
+            title="After the dinner"
+            description="Once the dinner is over, the event page shows this instead of the description: how the evening went, a thank-you, a pointer to the photos. Leave it empty to keep showing the description. You can write or change it at any time, also for past dinners."
+          >
+            <TextareaField
+              labelProps={{ children: "Recap" }}
+              description={MARKDOWN_HINT}
+              textareaProps={{
+                ...getTextareaProps(fields.recap),
+                rows: 8,
+              }}
+              errors={fields.recap.errors}
+            />
+          </SectionCard>
+
+          <SectionCard
             id="section-photo"
             title="Photo"
             description="The cover photo shown on the event page and cards."
@@ -370,6 +412,15 @@ export function AdminEventForm({
                 errors={fields.price.errors}
               />
             </div>
+
+            <CheckboxField
+              labelProps={{ children: "Show how many seats are left" }}
+              buttonProps={getInputProps(fields.showSeatsLeft, {
+                type: "checkbox",
+              })}
+              description="Ticked, the event page says how many seats are still free (“3 of 12 seats left”) and warns a group that's too big for them. Unticked, it only shows the number of seats, and that the event is fully booked once it is."
+              errors={fields.showSeatsLeft.errors}
+            />
 
             <div className="flex flex-col gap-4 sm:flex-row sm:justify-between">
               <Field

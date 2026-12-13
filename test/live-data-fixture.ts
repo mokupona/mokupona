@@ -5,8 +5,9 @@ const stamps = { createdAt: at, updatedAt: at };
 
 /**
  * A small but complete live-data copy: one past event with a cover, a form
- * with one signup in each signup table, a gallery photo, a board member and
- * a volunteer credited on the event.
+ * with one signup in each signup table (the current one with a person ticked
+ * as arrived), a gallery photo, a board member and a volunteer credited on
+ * the event.
  * Ids are prefixed so several fixtures can be told apart.
  */
 export function liveDataFixture(
@@ -94,7 +95,29 @@ export function liveDataFixture(
         firstHalfPaid: true,
         secondHalfPaid: false,
         adminNote: "Pays the second half by transfer in December",
+        firstHalfMethod: "cash",
+        secondHalfMethod: "twint",
+        confirmationMarkedSent: true,
+        paymentReminderSent: true,
+        singlePayment: false,
+        firstHalfReceivedRappen: null,
+        secondHalfReceivedRappen: null,
         createdAt: at,
+      },
+    ],
+    signupGuests: [
+      {
+        id: id("signup_guest"),
+        submissionId: id("submission"),
+        guestIndex: 0,
+        arrivedAt: new Date("2025-02-01T18:05:00.000Z"),
+        donationRappen: 750,
+        donationMethod: "cash",
+        priceShare: "half",
+        customPriceRappen: null,
+        helper: true,
+        cancelledAt: null,
+        ...stamps,
       },
     ],
     events: [
@@ -104,8 +127,11 @@ export function liveDataFixture(
         description: "Soup, bread and a long evening.",
         menuDescription: null,
         donationDescription: null,
+        recap: "Thank you for a warm evening.",
         date: new Date("2025-02-01T18:00:00.000Z"),
         slots: 12,
+        showSeatsLeft: true,
+        signupsClosedAt: new Date("2025-01-25T09:00:00.000Z"),
         published: true,
         price: 30,
         studentDiscount: 10,
@@ -115,6 +141,10 @@ export function liveDataFixture(
         confirmedMailMessage: null,
         waitlistMailSubject: null,
         waitlistMailMessage: "Fingers crossed, {name}.",
+        paymentReminderMailSubject: "Your first half for {event}",
+        paymentReminderMailMessage: null,
+        twintFeePercent: 1.3,
+        twintFeeFixedRappen: 25,
         imageId: id("cover"),
         addressId: id("address"),
         formId: id("form"),
@@ -183,6 +213,7 @@ export const EMPTY_LIVE_DATA: LiveDataTables = {
   forms: [],
   formVersions: [],
   formSubmissions: [],
+  signupGuests: [],
   events: [],
   eventResponses: [],
   eventGalleryImages: [],

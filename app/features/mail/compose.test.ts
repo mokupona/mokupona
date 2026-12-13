@@ -10,7 +10,9 @@ import {
 } from "./compose";
 import {
   fillSignupMailCopy,
+  GUEST_MAIL_TEMPLATES,
   mailTemplates,
+  signupMailValues,
   teamCopy,
   type SignupConfirmationProps,
 } from "./templates";
@@ -170,6 +172,7 @@ describe("signupConfirmation", () => {
             vegetarian: true,
             price: 45,
             email: null,
+            restrictions: null,
             rows: [["Vegan / Vegetarian", "yes"]],
           },
           {
@@ -178,6 +181,7 @@ describe("signupConfirmation", () => {
             vegetarian: false,
             price: 30,
             email: null,
+            restrictions: null,
             rows: [["Vegan / Vegetarian", "no"]],
           },
         ],
@@ -306,6 +310,35 @@ describe("signupConfirmation", () => {
 
     expect(subject).toBe("Your seat for Winter table is confirmed");
   });
+
+  it("leaves out a friend cancelled on their own, and what they'd pay", () => {
+    const { subject, text } = mailTemplates.signupConfirmation(
+      {
+        ...props({ mailSubject: "{name}, {guests} at {event} for {total}" }),
+        cancelled: [1],
+      },
+      defaultText,
+    );
+
+    expect(subject).toBe("Ada, 1 at Winter table for 45 CHF");
+    expect(text).toContain("Guest 1: Ada (you)");
+    expect(text).not.toContain("Grace");
+    expect(text).toContain("Price\nAda: 45 CHF\nTotal for 1 person: 45 CHF");
+  });
+
+  it("still writes to the signer once they've dropped out, about the rest", () => {
+    const { text } = mailTemplates.signupConfirmation(
+      { ...props(), cancelled: [0] },
+      defaultText,
+    );
+
+    expect(text).toContain("Hi Ada,");
+    expect(text).toContain("Guest 1: Grace <3\nVegan / Vegetarian: no");
+    expect(text).not.toContain("(you)");
+    expect(text).toContain(
+      "Price\nGrace <3 (student): 30 CHF\nTotal for 1 person: 30 CHF",
+    );
+  });
 });
 
 describe("mail copy from the site texts", () => {
@@ -348,6 +381,7 @@ describe("mail copy from the site texts", () => {
               vegetarian: false,
               price: 45,
               email: null,
+              restrictions: null,
               rows: [],
             },
           ],
@@ -373,6 +407,7 @@ describe("friendSignup", () => {
     isStudent: true,
     price: 30,
     email: "grace@example.com",
+    restrictions: null,
     vegetarian: false,
     rows: [["Vegan / Vegetarian", "no"] as const],
   };
@@ -432,6 +467,7 @@ describe("friendSignup", () => {
               vegetarian: false,
               price: 45,
               email: null,
+              restrictions: null,
               rows: [],
             },
             grace,
@@ -483,6 +519,7 @@ describe("guest messages", () => {
           date: "Saturday 14 November, 19:00",
           guests: "2",
           total: "CHF 60",
+          half: "CHF 30",
         },
       ),
     ).toEqual({
@@ -505,6 +542,91 @@ describe("guest messages", () => {
     expect(body.html).toContain("<strong>moved</strong>");
     expect(body.text).toContain("https://mokupona.ch/events/1");
     expect(body.text).toContain("you signed up for Winter table");
+  });
+
+  it("shows an image pasted into the message, with its address in the text part", () => {
+    const image = "https://res.cloudinary.com/demo/image/upload/q_auto/v1/a";
+    const body = mailTemplates.signupMessage(
+      {
+        subject: "The menu",
+        message: `![](${image})\n\nHere's what we're cooking.\n\n![the menu card](${image})`,
+        event: { title: "Winter table", url: "https://mokupona.ch/events/1" },
+      },
+      defaultText,
+    );
+
+    expect(body.html).toContain(
+      `<img src="${image}" alt="" style="max-width: 100%; height: auto; border: 0;">`,
+    );
+    expect(body.html).toContain(`alt="the menu card"`);
+    expect(
+      body.text.startsWith(
+        `${image}\n\nHere's what we're cooking.\n\nthe menu card (${image})`,
+      ),
+    ).toBe(true);
+    // the inbox preview skips the picture for the first words
+    expect(body.html).toContain(
+      `<span style="display: none; max-height: 0; overflow: hidden;">Here&#39;s what we&#39;re cooking.</span>`,
+    );
+  });
+
+  it("leaves out an image sent before it finished uploading", () => {
+    const body = mailTemplates.signupMessage(
+      {
+        subject: "The menu",
+        message: "Here it is:\n\n![Uploading menu.png…]()",
+        event: { title: "Winter table", url: "https://mokupona.ch/events/1" },
+      },
+      defaultText,
+    );
+
+    expect(body.html).not.toContain("<img");
+    expect(body.html).not.toContain("Uploading");
+    expect(body.text).not.toContain("Uploading");
+  });
+
+  it("renders the payment reminder with a button to the event", () => {
+    const body = mailTemplates.paymentReminder(
+      {
+        subject: "Your first half for Winter table",
+        message: "Please send **15 CHF**.",
+        event: { title: "Winter table", url: "https://mokupona.ch/events/1" },
+      },
+      defaultText,
+    );
+
+    expect(body.subject).toBe("Your first half for Winter table");
+    expect(body.html).toContain("<strong>15 CHF</strong>");
+    expect(body.text).toContain("https://mokupona.ch/events/1");
+    expect(body.text).toContain("you signed up for Winter table");
+    expect(GUEST_MAIL_TEMPLATES.has("paymentReminder")).toBe(true);
+  });
+
+  it("fills {total} and {half} with what the group pays, to the Rappen", () => {
+    const booking = {
+      guests: [
+        {
+          name: "Ada",
+          isStudent: false,
+          vegetarian: null,
+          price: 45,
+          email: null,
+          restrictions: null,
+          rows: [],
+        },
+      ],
+      contact: [],
+      total: 45,
+    };
+    const event = { title: "Winter table", date: new Date() };
+
+    expect(
+      signupMailValues({ name: "Ada", event, booking }, defaultText),
+    ).toMatchObject({ total: "45 CHF", half: "22.50 CHF" });
+    // after an admin set someone to pay half or nothing
+    expect(
+      signupMailValues({ name: "Ada", event, booking, total: 0 }, defaultText),
+    ).toMatchObject({ total: "free", half: "free" });
   });
 
   it("titles the team's copy with the guest and the subject they got", () => {

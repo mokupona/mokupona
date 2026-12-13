@@ -215,4 +215,38 @@ describe("admin event edit action", () => {
       await prisma.image.findUniqueOrThrow({ where: { id: event.imageId! } }),
     ).toMatchObject({ cropWidth: 0.5, cropHeight: 0.5 });
   });
+
+  it("saves the recap, and clears it when the field is emptied", async () => {
+    const { eventId, addressId } = await createTestEvent();
+    const recapOf = async () =>
+      (await prisma.event.findUniqueOrThrow({ where: { id: eventId } })).recap;
+    expect(await recapOf()).toBeNull();
+
+    const body = editBody(addressId, defaultBuilderRows());
+    body.set("recap", "  What a night. **Thank you** all!  ");
+    await submit(eventId, body, await moderator());
+    expect(await recapOf()).toBe("What a night. **Thank you** all!");
+
+    body.set("recap", "   ");
+    await submit(eventId, body, await moderator());
+    expect(await recapOf()).toBeNull();
+  });
+
+  it("shows the seats left once ticked, and hides them again once unticked", async () => {
+    const { eventId, addressId } = await createTestEvent();
+    const showsSeatsLeft = async () =>
+      (await prisma.event.findUniqueOrThrow({ where: { id: eventId } }))
+        .showSeatsLeft;
+    expect(await showsSeatsLeft()).toBe(false);
+
+    const body = editBody(addressId, defaultBuilderRows());
+    body.set("showSeatsLeft", "on");
+    await submit(eventId, body, await moderator());
+    expect(await showsSeatsLeft()).toBe(true);
+
+    // an unticked checkbox isn't sent at all
+    body.delete("showSeatsLeft");
+    await submit(eventId, body, await moderator());
+    expect(await showsSeatsLeft()).toBe(false);
+  });
 });

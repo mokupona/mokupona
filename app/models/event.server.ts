@@ -4,6 +4,7 @@ import { prisma } from "~/db.server";
 import { DEFAULT_CHECKLIST_ITEMS } from "~/features/events/checklist";
 import { FormSchema, type FieldDescriptor } from "~/features/forms/fields";
 import { DEFAULT_FORM } from "~/features/signup-form/default-form";
+import type { TwintFees } from "~/features/signup-form/payments";
 import { addChecklistItemsInTx } from "~/models/event-checklist.server";
 import {
   CURRENT_FORM_VERSION_ORDER_BY,
@@ -30,8 +31,12 @@ export interface EventCreateData {
   description: string;
   menuDescription?: string | null;
   donationDescription?: string | null;
+  /** What the page says once the dinner is over, instead of the description. */
+  recap?: string | null;
   date: Date;
   slots: number;
+  /** true tells guests how many seats are still free; false (the default) doesn't. */
+  showSeatsLeft?: boolean;
   price: number;
   studentDiscount?: number | null;
   vegetarianDiscount?: number | null;
@@ -42,6 +47,9 @@ export interface EventCreateData {
   confirmedMailMessage?: string | null;
   waitlistMailSubject?: string | null;
   waitlistMailMessage?: string | null;
+  /** Written on the signup sheet; null uses the site-wide reminder. */
+  paymentReminderMailSubject?: string | null;
+  paymentReminderMailMessage?: string | null;
   addressId: string;
   image: ImageCreateData;
   createdById: string;
@@ -97,12 +105,57 @@ export async function getNextEvent(
   });
 }
 
+/** What TWINT keeps of each payment for this event's money received. */
+export async function setEventTwintFees(
+  id: string,
+  fees: TwintFees,
+): Promise<void> {
+  await prisma.event.update({
+    where: { id },
+    data: {
+      twintFeePercent: fees.percent,
+      twintFeeFixedRappen: fees.fixedRappen,
+    },
+  });
+}
+
+/**
+ * The event's own payment reminder, as an admin wrote it on the signup
+ * sheet; null for a part that should follow the site-wide reminder.
+ */
+export async function setEventPaymentReminderCopy(
+  id: string,
+  copy: { subject: string | null; message: string | null },
+): Promise<void> {
+  await prisma.event.update({
+    where: { id },
+    data: {
+      paymentReminderMailSubject: copy.subject,
+      paymentReminderMailMessage: copy.message,
+    },
+  });
+}
+
 /** Shows a draft on the public site, or takes a published event back down. */
 export async function setEventPublished(
   id: string,
   published: boolean,
 ): Promise<Event> {
   return prisma.event.update({ where: { id }, data: { published } });
+}
+
+/**
+ * Closes an event's signups, or opens them again. Closing an event that's
+ * already closed keeps the time it was first closed.
+ */
+export async function setEventSignupsClosed(
+  id: string,
+  closed: boolean,
+): Promise<void> {
+  await prisma.event.updateMany({
+    where: closed ? { id, signupsClosedAt: null } : { id },
+    data: { signupsClosedAt: closed ? new Date() : null },
+  });
 }
 
 /**
@@ -250,6 +303,7 @@ export async function deleteEventsInTx(
       formId: true,
       imageId: true,
       galleryImages: { select: { imageId: true } },
+      guestAlbum: { select: { photos: { select: { imageId: true } } } },
     },
   });
   if (events.length === 0) return [];
@@ -259,6 +313,8 @@ export async function deleteEventsInTx(
   const imageIds = events.flatMap((event) => [
     ...(event.imageId ? [event.imageId] : []),
     ...event.galleryImages.map((link) => link.imageId),
+    // the guest album goes with the event (the relation cascades)
+    ...(event.guestAlbum?.photos.map((photo) => photo.imageId) ?? []),
   ]);
 
   await tx.formSubmission.deleteMany({

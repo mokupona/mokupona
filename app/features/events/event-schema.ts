@@ -35,6 +35,7 @@ export const EventSchema = z.object({
   description: z.string({ error: "Description is required" }).trim(),
   menuDescription: z.string().trim().optional(),
   donationDescription: z.string().trim().optional(),
+  recap: z.string().trim().optional(),
   date: z
     .string({ error: "Date is required" })
     .regex(
@@ -49,6 +50,8 @@ export const EventSchema = z.object({
     .number({ error: "Slots is required" })
     .min(0, "Slots cannot be less than 0")
     .int(),
+  // a checkbox: ticked arrives as true, unticked not at all
+  showSeatsLeft: z.boolean().optional(),
   price: z
     .number({ error: "Price is required" })
     .min(0, "Price cannot be less than 0")

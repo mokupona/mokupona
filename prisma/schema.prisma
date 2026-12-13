@@ -116,8 +116,19 @@ model Event {
   description         String
   menuDescription     String?
   donationDescription String?
+  // shown on the event page instead of `description` once the dinner is
+  // over: how it went, thanks, what's next. null keeps the description.
+  recap               String?
   date                DateTime
   slots               Int
+  // whether the event page says how many seats are still free ("3 of 12
+  // seats left"); off, it only shows the number of seats, and once the
+  // event is full that it's fully booked
+  showSeatsLeft       Boolean  @default(false)
+  // when an admin closed the signups from the signup sheet: the event page
+  // then takes no new signups, waiting list included, while everyone already
+  // signed up keeps their place. null while signups are open.
+  signupsClosedAt     DateTime?
   // a draft (false) is only visible in the admin area: the public pages,
   // the signup form and the gallery all leave it out
   published           Boolean  @default(true)
@@ -133,6 +144,16 @@ model Event {
   confirmedMailMessage String?
   waitlistMailSubject  String?
   waitlistMailMessage  String?
+  // the payment reminder, written and sent from the signup sheet to every
+  // confirmed party that hasn't paid its first half; null falls back to the
+  // site-wide copy (emails.reminder.* in the site texts)
+  paymentReminderMailSubject String?
+  paymentReminderMailMessage String?
+  // what TWINT keeps of each payment made through it, for the money received
+  // on the signup sheet: this share of the amount plus a fixed sum. Cash
+  // payments cost nothing.
+  twintFeePercent      Float   @default(1.5)
+  twintFeeFixedRappen  Int     @default(30)
 
   // the cover slot — deleting the image leaves the event standing (SetNull)
   image   Image?  @relation(fields: [imageId], references: [id], onDelete: SetNull, onUpdate: Cascade)
@@ -151,16 +172,20 @@ model Event {
 
   galleryImages EventGalleryImage[]
 
+  guestAlbum GuestAlbum?
+
   volunteers Volunteer[]
 
   checklistItems EventChecklistItem[]
 }
 
 // The organisers' to-do list for one dinner (book a photographer, buy wine,
-// …). Admin-only bookkeeping, never shown on the public site.
+// …). Admin-only bookkeeping, never shown on the public site. `category` is
+// one of CHECKLIST_CATEGORIES in app/features/events/checklist.ts.
 model EventChecklistItem {
   id       String    @id @default(cuid())
   label    String
+  category String    @default("general")
   position Int       @default(0)
   doneAt   DateTime?
 
@@ -214,6 +239,31 @@ model FormSubmission {
   // the party owes has come in. Never shown to the guest.
   firstHalfPaid  Boolean @default(false)
   secondHalfPaid Boolean @default(false)
+  // how each half came in: "twint" or "cash"
+  // (app/features/signup-form/payments.ts). TWINT keeps a fee of each.
+  firstHalfMethod  String @default("twint")
+  secondHalfMethod String @default("twint")
+  // ticked by an admin when the party pays the whole price in one payment
+  // rather than in two halves: firstHalfPaid and firstHalfMethod then stand
+  // for that one payment, and the second half is left as it was, unused. One
+  // payment through TWINT costs one fee, not two.
+  singlePayment    Boolean @default(false)
+  // what actually came in for each half (or, firstHalf, for the one
+  // payment), in Rappen, when an admin noted it wasn't the amount asked for:
+  // 90 CHF of 95. null means the amount asked for came in. Only a ticked
+  // payment has one; unticking it, or switching between halves and one
+  // payment, clears it (app/models/event-signup.server.ts)
+  firstHalfReceivedRappen  Int?
+  secondHalfReceivedRappen Int?
+  // an admin's own mark of whether the mail the status calls for (the seat
+  // confirmation, or the waiting-list mail) went out, for mails sent by hand
+  // or lost on the way. null goes by the SignupMail records. Cleared when the
+  // status changes and when the site sends that mail itself.
+  confirmationMarkedSent Boolean?
+  // ticked once the party has been reminded to pay: by an admin, by the
+  // payment reminder going out from the signup sheet, or by the first half
+  // being ticked as paid (app/models/event-signup.server.ts)
+  paymentReminderSent    Boolean  @default(false)
   // free text for the admin team, e.g. "pays by transfer, allergy call"
   adminNote String @default("")
   // false for signups stored before the site kept a record of the mails it
@@ -227,6 +277,51 @@ model FormSubmission {
   formVersionId String
 
   mails SignupMail[]
+
+  guestBookkeeping SignupGuest[]
+}
+
+// The admin's bookkeeping for one person in a signup, kept on the signup
+// sheet during the dinner. Who the person is stays in FormSubmission.answers;
+// a person nobody has ticked or noted anything for has no row.
+model SignupGuest {
+  id             String    @id @default(cuid())
+  // their place in the booking: 0 is the signer, then the friends in the
+  // order the signer gave them. Fixed at signup, like FormSubmission.seats.
+  guestIndex     Int
+  arrivedAt      DateTime?
+  // what they gave on the night, in Rappen; null when nothing is entered
+  donationRappen Int?
+  // "twint" or "cash", like the payment halves
+  donationMethod String    @default("twint")
+  // what share of their price they pay: "full", "half", "none" or "custom"
+  // (app/features/signup-form/payments.ts), for helpers who sign up so
+  // their allergies are on the sheet but pay less or nothing, and anyone who
+  // settled on another amount. Their price on the sheet and their party's
+  // total follow it; the mails don't.
+  priceShare     String    @default("full")
+  // what they pay when priceShare is "custom", in Rappen, as an admin typed
+  // it; null for every other share
+  customPriceRappen Int?
+  // ticked for a helper: someone working the dinner who signed up so their
+  // allergies are on the sheet. Helpers don't take a seat (the seat counts in
+  // app/models/event-signup.server.ts leave them out) or count as guests.
+  // Separate from priceShare: a helper may still pay.
+  helper         Boolean   @default(false)
+  // set when this one person dropped out while the rest of their group still
+  // comes (a whole group cancelled is FormSubmission.status). A cancelled
+  // person takes no seat, pays nothing and is left out of the group's mails
+  // (app/models/event-signup.server.ts). The last one still in a group can't
+  // be cancelled on their own. null while they're in.
+  cancelledAt    DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  submission   FormSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  submissionId String
+
+  @@unique([submissionId, guestIndex])
 }
 
 // One mail that went out about a signup, so the signup sheet can show who
@@ -237,7 +332,8 @@ model SignupMail {
   // "confirmed" or "waitlisted": the signup mail to the signer, with that
   // outcome (app/features/signup-form/confirmation-mail.server.ts);
   // "friend": the note to a friend the signer gave an address for;
-  // "custom": a message an admin wrote on the signup sheet
+  // "custom": a message an admin wrote on the signup sheet;
+  // "reminder": the payment reminder sent from the signup sheet
   kind      String
   recipient String
   // what an admin wrote, placeholders filled in; empty for the site's own
@@ -314,6 +410,7 @@ model Image {
   boardMember  BoardMember?
   volunteer    Volunteer?
   galleryLinks EventGalleryImage[]
+  guestAlbumLinks GuestAlbumImage[]
 }
 
 // Grants one image membership in one event's gallery. Deleting a link
@@ -336,6 +433,53 @@ model EventGalleryImage {
   // one membership per (event, image) pair — re-adding is idempotent
   @@unique([eventId, imageId])
   @@index([eventId])
+  @@index([imageId])
+}
+
+// The private photo album of one dinner, for the guests who were there: the
+// admins stage the photos at /admin/events/<id>/photos and send the guests
+// the link (/events/<id>/photos) and the password. Each photo can also be
+// made public, which links the same image into the event's public gallery
+// (EventGalleryImage); the album itself is never listed anywhere.
+model GuestAlbum {
+  id              String  @id @default(cuid())
+  // the one password every guest of the dinner shares, scrypt-hashed
+  // (app/features/guest-album/access.server.ts)
+  passwordHash    String
+  // bumped with every new password, so a guest who unlocked the album with
+  // the old one has to enter the new one
+  passwordVersion Int     @default(1)
+  // false while the admins are still staging the photos: guests then see
+  // that the album isn't ready, password or not. Staff always see it.
+  open            Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  eventId String @unique
+
+  photos GuestAlbumImage[]
+}
+
+// One photo in a guest album, like EventGalleryImage is one in a public
+// gallery. Removing it releases the image once nothing else points at it.
+model GuestAlbumImage {
+  id       String  @id @default(cuid())
+  caption  String?
+  position Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  album   GuestAlbum @relation(fields: [albumId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  albumId String
+
+  image   Image  @relation(fields: [imageId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  imageId String
+
+  @@unique([albumId, imageId])
+  @@index([albumId])
   @@index([imageId])
 }
 
@@ -414,4 +558,17 @@ model StatHit {
 
   @@index([day, kind])
   @@index([eventId, kind])
+}
+
+// An admin's switch of one self-service way in at /admin/settings (the
+// toggles in app/features/auth/auth-settings.ts), kept here so it survives
+// restarts and deploys. A toggle nobody has switched has no row and is on.
+// Not copied to staging by the live data sync: each site keeps its own.
+model AuthSetting {
+  // "emailSignup" or "google"
+  toggle  String  @id
+  enabled Boolean
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

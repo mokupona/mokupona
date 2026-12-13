@@ -3,6 +3,7 @@ import type { Prisma } from "#prisma/generated/client";
 import { prisma } from "~/db.server";
 import type { LiveDataTables } from "~/features/live-data/snapshot";
 import type { LiveDataCounts } from "~/features/live-data/tables";
+import { toPaymentMethod, toPriceShare } from "~/features/signup-form/payments";
 import { toSignupStatus } from "~/features/signup-form/signup-status";
 
 const INSERT_CHUNK_SIZE = 200;
@@ -30,6 +31,7 @@ export async function countLiveDataTables(): Promise<LiveDataCounts> {
     forms,
     formVersions,
     formSubmissions,
+    signupGuests,
     events,
     eventResponses,
     eventGalleryImages,
@@ -43,6 +45,7 @@ export async function countLiveDataTables(): Promise<LiveDataCounts> {
     prisma.form.count(),
     prisma.formVersion.count(),
     prisma.formSubmission.count(),
+    prisma.signupGuest.count(),
     prisma.event.count(),
     prisma.eventResponse.count(),
     prisma.eventGalleryImage.count(),
@@ -60,6 +63,7 @@ export async function countLiveDataTables(): Promise<LiveDataCounts> {
     forms,
     formVersions,
     formSubmissions,
+    signupGuests,
     events,
     eventResponses,
     eventGalleryImages,
@@ -88,6 +92,7 @@ export async function readLiveDataTables({
     forms,
     formVersions,
     formSubmissions,
+    signupGuests,
     events,
     eventResponses,
     eventGalleryImages,
@@ -151,7 +156,31 @@ export async function readLiveDataTables({
         firstHalfPaid: true,
         secondHalfPaid: true,
         adminNote: true,
+        firstHalfMethod: true,
+        secondHalfMethod: true,
+        confirmationMarkedSent: true,
+        paymentReminderSent: true,
+        singlePayment: true,
+        firstHalfReceivedRappen: true,
+        secondHalfReceivedRappen: true,
         createdAt: true,
+      },
+    }),
+    prisma.signupGuest.findMany({
+      orderBy: byId,
+      ...(includeSignups ? {} : { take: 0 }),
+      select: {
+        id: true,
+        submissionId: true,
+        guestIndex: true,
+        arrivedAt: true,
+        donationRappen: true,
+        donationMethod: true,
+        priceShare: true,
+        customPriceRappen: true,
+        helper: true,
+        cancelledAt: true,
+        ...TIMESTAMPS,
       },
     }),
     prisma.event.findMany({
@@ -162,8 +191,11 @@ export async function readLiveDataTables({
         description: true,
         menuDescription: true,
         donationDescription: true,
+        recap: true,
         date: true,
         slots: true,
+        showSeatsLeft: true,
+        signupsClosedAt: true,
         published: true,
         price: true,
         studentDiscount: true,
@@ -173,6 +205,10 @@ export async function readLiveDataTables({
         confirmedMailMessage: true,
         waitlistMailSubject: true,
         waitlistMailMessage: true,
+        paymentReminderMailSubject: true,
+        paymentReminderMailMessage: true,
+        twintFeePercent: true,
+        twintFeeFixedRappen: true,
         imageId: true,
         addressId: true,
         formId: true,
@@ -246,8 +282,15 @@ export async function readLiveDataTables({
     formSubmissions: formSubmissions.map((row) => ({
       ...row,
       status: toSignupStatus(row.status),
+      firstHalfMethod: toPaymentMethod(row.firstHalfMethod),
+      secondHalfMethod: toPaymentMethod(row.secondHalfMethod),
       answers:
         row.answers as LiveDataTables["formSubmissions"][number]["answers"],
+    })),
+    signupGuests: signupGuests.map((row) => ({
+      ...row,
+      donationMethod: toPaymentMethod(row.donationMethod),
+      priceShare: toPriceShare(row.priceShare),
     })),
     events: events.map(({ createdBy, ...event }) => ({
       ...event,
@@ -346,10 +389,16 @@ export async function replaceLiveDataTables(
         creators.map((user) => [user.email.toLowerCase(), user.id]),
       );
 
-      // children before parents, so no Restrict relation can object
+      // children before parents, so no Restrict relation can object.
+      // The guest albums aren't part of the copy (their photos are for the
+      // guests of this site's dinners), but they hang off the events and
+      // images being replaced, so they go too.
+      await tx.guestAlbumImage.deleteMany();
+      await tx.guestAlbum.deleteMany();
       await tx.eventGalleryImage.deleteMany();
       await tx.eventResponse.deleteMany();
       await tx.event.deleteMany();
+      await tx.signupGuest.deleteMany();
       await tx.formSubmission.deleteMany();
       await tx.formVersion.deleteMany();
       await tx.form.deleteMany();
@@ -383,6 +432,9 @@ export async function replaceLiveDataTables(
             mailsTracked: false,
           })),
         }),
+      );
+      await insertAll(tables.signupGuests, (data) =>
+        tx.signupGuest.createMany({ data }),
       );
       await insertAll(tables.events, (data) =>
         tx.event.createMany({

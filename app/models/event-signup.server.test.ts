@@ -7,11 +7,15 @@ import {
   DuplicateSignupError,
   getSeatCounts,
   getSeatCountsByEvent,
+  LastGuestError,
+  setSignupGuestCancelled,
   SignupNotFoundError,
+  SignupsClosedError,
   updateSignupBookkeeping,
+  updateSignupGuest,
   updateSignupStatus,
 } from "./event-signup.server";
-import { createEvent } from "./event.server";
+import { createEvent, setEventSignupsClosed } from "./event.server";
 import { FormVersionChangedError } from "./form-submission.server";
 import { getCurrentFormVersion } from "./form.server";
 
@@ -166,6 +170,28 @@ describe("createEventSignup", () => {
   });
 });
 
+describe("createEventSignup once the signups are closed", () => {
+  it("stores no signup, for a seat or the waiting list", async () => {
+    const testEvent = await createTestEvent(1);
+    await signUp(testEvent);
+    await setEventSignupsClosed(testEvent.event.id, true);
+
+    await expect(signUp(testEvent)).rejects.toBeInstanceOf(SignupsClosedError);
+    expect(await getSeatCounts(testEvent.event.id)).toEqual({
+      confirmed: 1,
+      waitlisted: 0,
+    });
+  });
+
+  it("takes signups again once reopened", async () => {
+    const testEvent = await createTestEvent(4);
+    await setEventSignupsClosed(testEvent.event.id, true);
+    await setEventSignupsClosed(testEvent.event.id, false);
+
+    expect(await signUp(testEvent)).toMatchObject({ status: "confirmed" });
+  });
+});
+
 describe("createEventSignup under concurrent signups", () => {
   it("never overbooks when many parties race for the last seats", async () => {
     const testEvent = await createTestEvent(7);
@@ -284,6 +310,184 @@ describe("getSeatCountsByEvent", () => {
       [one.event.id]: { confirmed: 2, waitlisted: 3 },
     });
   });
+
+  it("leaves helpers out: they take no seat", async () => {
+    const fixture = await createTestEvent(5);
+    const confirmed = await signUp(fixture, { friends: 2 });
+    const waiting = await signUp(fixture, { friends: 3 });
+    for (const [submissionId, guestIndex] of [
+      [confirmed.id, 1],
+      [confirmed.id, 2],
+      [waiting.id, 0],
+    ] as const) {
+      await updateSignupGuest({
+        eventId: fixture.event.id,
+        submissionId,
+        guestIndex,
+        data: { helper: true },
+      });
+    }
+
+    expect(await getSeatCounts(fixture.event.id)).toEqual({
+      confirmed: 1,
+      waitlisted: 3,
+    });
+  });
+});
+
+describe("createEventSignup with helpers", () => {
+  it("counts only the guests' seats when deciding whether a new group fits", async () => {
+    const fixture = await createTestEvent(3);
+    const first = await signUp(fixture, { friends: 2 });
+    expect(first.status).toBe("confirmed");
+
+    // full until one of them is ticked as a helper
+    expect((await signUp(fixture)).status).toBe("waitlisted");
+
+    await updateSignupGuest({
+      eventId: fixture.event.id,
+      submissionId: first.id,
+      guestIndex: 2,
+      data: { helper: true },
+    });
+
+    expect((await signUp(fixture)).status).toBe("confirmed");
+  });
+});
+
+describe("setSignupGuestCancelled", () => {
+  function cancel(
+    fixture: TestEvent,
+    submissionId: string,
+    guestIndex: number,
+    cancelled = true,
+  ) {
+    return setSignupGuestCancelled({
+      eventId: fixture.event.id,
+      submissionId,
+      guestIndex,
+      cancelled,
+    });
+  }
+
+  it("frees one person's seat while the rest of the group keeps theirs", async () => {
+    const fixture = await createTestEvent(5);
+    const group = await signUp(fixture, { friends: 2 });
+
+    expect(await cancel(fixture, group.id, 1)).toEqual({
+      changed: true,
+      status: "confirmed",
+    });
+
+    expect(await getSeatCounts(fixture.event.id)).toEqual({
+      confirmed: 2,
+      waitlisted: 0,
+    });
+    const rows = await prisma.signupGuest.findMany({
+      where: { submissionId: group.id },
+    });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ guestIndex: 1 });
+    expect(rows[0].cancelledAt).toBeInstanceOf(Date);
+    // the group itself is still in
+    expect(
+      await prisma.formSubmission.findUniqueOrThrow({
+        where: { id: group.id },
+      }),
+    ).toMatchObject({ status: "confirmed", seats: 3 });
+  });
+
+  it("lets a new group in on the seats a cancelled person left", async () => {
+    const fixture = await createTestEvent(3);
+    const group = await signUp(fixture, { friends: 2 });
+    expect((await signUp(fixture)).status).toBe("waitlisted");
+
+    await cancel(fixture, group.id, 2);
+
+    expect((await signUp(fixture)).status).toBe("confirmed");
+  });
+
+  it("can cancel the signer, and anyone but the last one left", async () => {
+    const fixture = await createTestEvent(5);
+    const group = await signUp(fixture, { friends: 2 });
+
+    await cancel(fixture, group.id, 0);
+    await cancel(fixture, group.id, 2);
+    await expect(cancel(fixture, group.id, 1)).rejects.toBeInstanceOf(
+      LastGuestError,
+    );
+    expect(await getSeatCounts(fixture.event.id)).toEqual({
+      confirmed: 1,
+      waitlisted: 0,
+    });
+
+    // someone alone can only go with the whole signup
+    const alone = await signUp(fixture);
+    await expect(cancel(fixture, alone.id, 0)).rejects.toBeInstanceOf(
+      LastGuestError,
+    );
+  });
+
+  it("brings a cancelled person back, even past capacity", async () => {
+    const fixture = await createTestEvent(2);
+    const group = await signUp(fixture, { friends: 1 });
+    await cancel(fixture, group.id, 1);
+    await signUp(fixture);
+
+    expect(await cancel(fixture, group.id, 1, false)).toEqual({
+      changed: true,
+      status: "confirmed",
+    });
+    expect(await getSeatCounts(fixture.event.id)).toEqual({
+      confirmed: 3,
+      waitlisted: 0,
+    });
+    // and nothing changes the second time
+    expect(await cancel(fixture, group.id, 1, false)).toMatchObject({
+      changed: false,
+    });
+  });
+
+  it("frees a waiting seat, and doesn't count a cancelled helper twice", async () => {
+    const fixture = await createTestEvent(2);
+    const confirmed = await signUp(fixture, { friends: 1 });
+    const waiting = await signUp(fixture, { friends: 2 });
+    await updateSignupGuest({
+      eventId: fixture.event.id,
+      submissionId: confirmed.id,
+      guestIndex: 1,
+      data: { helper: true },
+    });
+
+    await cancel(fixture, confirmed.id, 1);
+    await cancel(fixture, waiting.id, 0);
+
+    expect(await getSeatCounts(fixture.event.id)).toEqual({
+      confirmed: 1,
+      waitlisted: 2,
+    });
+    // the same seat that createEventSignup counts: one is left
+    expect((await signUp(fixture)).status).toBe("confirmed");
+  });
+
+  it("refuses a person beyond the party, and a signup of another event", async () => {
+    const fixture = await createTestEvent(5);
+    const other = await createTestEvent(5);
+    const group = await signUp(fixture, { friends: 1 });
+
+    await expect(cancel(fixture, group.id, 2)).rejects.toBeInstanceOf(
+      SignupNotFoundError,
+    );
+    await expect(cancel(fixture, group.id, -1)).rejects.toBeInstanceOf(
+      SignupNotFoundError,
+    );
+    await expect(cancel(other, group.id, 1)).rejects.toBeInstanceOf(
+      SignupNotFoundError,
+    );
+    expect(
+      await prisma.signupGuest.count({ where: { submissionId: group.id } }),
+    ).toBe(0);
+  });
 });
 
 describe("updateSignupBookkeeping", () => {
@@ -321,6 +525,60 @@ describe("updateSignupBookkeeping", () => {
     });
   });
 
+  it("ticks the payment reminder once the first half comes in, and only then", async () => {
+    const fixture = await createTestEvent(4);
+    const signup = await signupFor(fixture);
+    const update = (
+      data: Parameters<typeof updateSignupBookkeeping>[0]["data"],
+    ) =>
+      updateSignupBookkeeping({
+        eventId: fixture.event.id,
+        submissionId: signup.id,
+        data,
+      });
+    const reminded = async () =>
+      (
+        await prisma.formSubmission.findUniqueOrThrow({
+          where: { id: signup.id },
+        })
+      ).paymentReminderSent;
+
+    // a second half on its own doesn't count
+    await update({ firstHalfPaid: false, secondHalfPaid: true });
+    expect(await reminded()).toBe(false);
+
+    await update({ firstHalfPaid: true, secondHalfPaid: true });
+    expect(await reminded()).toBe(true);
+
+    // an admin who unticks the reminder after keeps it unticked, even when
+    // the payment ticks are saved again
+    await update({ paymentReminderSent: false });
+    await update({ firstHalfPaid: true, secondHalfPaid: false });
+    expect(await reminded()).toBe(false);
+
+    // and unticking the first half leaves the reminder alone
+    await update({ paymentReminderSent: true });
+    await update({ firstHalfPaid: false });
+    expect(await reminded()).toBe(true);
+  });
+
+  it("ticks the payment reminder when a single payment is ticked as paid", async () => {
+    const fixture = await createTestEvent(4);
+    const signup = await signupFor(fixture);
+
+    await updateSignupBookkeeping({
+      eventId: fixture.event.id,
+      submissionId: signup.id,
+      data: { singlePayment: true, firstHalfPaid: true },
+    });
+
+    expect(
+      await prisma.formSubmission.findUniqueOrThrow({
+        where: { id: signup.id },
+      }),
+    ).toMatchObject({ firstHalfPaid: true, paymentReminderSent: true });
+  });
+
   it("won't touch a signup that belongs to another event", async () => {
     const mine = await createTestEvent(4);
     const theirs = await createTestEvent(4);
@@ -340,6 +598,145 @@ describe("updateSignupBookkeeping", () => {
     expect(unchanged.firstHalfPaid).toBe(false);
   });
 
+  it("records how each half came in and the mails ticked by hand", async () => {
+    const fixture = await createTestEvent(4);
+    const signup = await signupFor(fixture);
+
+    await updateSignupBookkeeping({
+      eventId: fixture.event.id,
+      submissionId: signup.id,
+      data: {
+        secondHalfMethod: "cash",
+        confirmationMarkedSent: true,
+        paymentReminderSent: true,
+      },
+    });
+
+    expect(
+      await prisma.formSubmission.findUniqueOrThrow({
+        where: { id: signup.id },
+      }),
+    ).toMatchObject({
+      firstHalfMethod: "twint",
+      secondHalfMethod: "cash",
+      confirmationMarkedSent: true,
+      paymentReminderSent: true,
+    });
+  });
+
+  it("keeps what came in for a payment, and drops it when the payment is unticked", async () => {
+    const fixture = await createTestEvent(4);
+    const signup = await signupFor(fixture);
+    const read = () =>
+      prisma.formSubmission.findUniqueOrThrow({ where: { id: signup.id } });
+
+    await updateSignupBookkeeping({
+      eventId: fixture.event.id,
+      submissionId: signup.id,
+      data: {
+        singlePayment: false,
+        firstHalfPaid: true,
+        firstHalfReceivedRappen: 4000,
+        secondHalfPaid: false,
+        secondHalfReceivedRappen: null,
+      },
+    });
+    expect(await read()).toMatchObject({
+      firstHalfPaid: true,
+      firstHalfReceivedRappen: 4000,
+      secondHalfReceivedRappen: null,
+    });
+
+    await updateSignupBookkeeping({
+      eventId: fixture.event.id,
+      submissionId: signup.id,
+      data: {
+        singlePayment: false,
+        firstHalfPaid: false,
+        firstHalfReceivedRappen: null,
+      },
+    });
+    expect(await read()).toMatchObject({
+      firstHalfPaid: false,
+      firstHalfReceivedRappen: null,
+    });
+  });
+
+  it("drops what came in once the party switches between halves and one payment", async () => {
+    const fixture = await createTestEvent(4);
+    const signup = await signupFor(fixture);
+    const read = () =>
+      prisma.formSubmission.findUniqueOrThrow({ where: { id: signup.id } });
+
+    await updateSignupBookkeeping({
+      eventId: fixture.event.id,
+      submissionId: signup.id,
+      data: {
+        singlePayment: false,
+        firstHalfPaid: true,
+        firstHalfReceivedRappen: 4000,
+        secondHalfPaid: true,
+        secondHalfReceivedRappen: 3000,
+      },
+    });
+
+    // the form still holds the first half's 40 CHF as it switches: in one
+    // payment it would stand for the whole price
+    await updateSignupBookkeeping({
+      eventId: fixture.event.id,
+      submissionId: signup.id,
+      data: {
+        singlePayment: true,
+        firstHalfPaid: true,
+        firstHalfReceivedRappen: 4000,
+      },
+    });
+    expect(await read()).toMatchObject({
+      singlePayment: true,
+      firstHalfPaid: true,
+      firstHalfReceivedRappen: null,
+      secondHalfReceivedRappen: null,
+    });
+
+    // and once it pays in one payment, an amount sticks again
+    await updateSignupBookkeeping({
+      eventId: fixture.event.id,
+      submissionId: signup.id,
+      data: {
+        singlePayment: true,
+        firstHalfPaid: true,
+        firstHalfReceivedRappen: 9000,
+      },
+    });
+    expect(await read()).toMatchObject({ firstHalfReceivedRappen: 9000 });
+  });
+
+  it("refuses an amount that came in for an unpaid payment, or out of range", async () => {
+    const fixture = await createTestEvent(4);
+    const signup = await signupFor(fixture);
+
+    for (const data of [
+      { firstHalfPaid: false, firstHalfReceivedRappen: 4000 },
+      { secondHalfPaid: false, secondHalfReceivedRappen: 4000 },
+      { firstHalfPaid: true, firstHalfReceivedRappen: -100 },
+      { firstHalfPaid: true, firstHalfReceivedRappen: 12.5 },
+      { firstHalfPaid: true, firstHalfReceivedRappen: 1_000_001 },
+    ]) {
+      await expect(
+        updateSignupBookkeeping({
+          eventId: fixture.event.id,
+          submissionId: signup.id,
+          data,
+        }),
+      ).rejects.toBeInstanceOf(RangeError);
+    }
+    expect(
+      await prisma.formSubmission.findUniqueOrThrow({
+        where: { id: signup.id },
+      }),
+    ).toMatchObject({ firstHalfPaid: false, firstHalfReceivedRappen: null });
+  });
+
   it("refuses a note longer than the limit", async () => {
     const fixture = await createTestEvent(4);
     const signup = await signupFor(fixture);
@@ -351,5 +748,174 @@ describe("updateSignupBookkeeping", () => {
         data: { adminNote: "x".repeat(MAX_ADMIN_NOTE_LENGTH + 1) },
       }),
     ).rejects.toBeInstanceOf(RangeError);
+  });
+});
+
+describe("updateSignupGuest", () => {
+  async function partyOfThree() {
+    const fixture = await createTestEvent(4);
+    const { id } = await signUp(fixture, { friends: 2 });
+    return { eventId: fixture.event.id, submissionId: id };
+  }
+
+  function rowsOf(submissionId: string) {
+    return prisma.signupGuest.findMany({
+      where: { submissionId },
+      orderBy: { guestIndex: "asc" },
+    });
+  }
+
+  it("keeps each person's arrival and donation apart", async () => {
+    const party = await partyOfThree();
+    const arrivedAt = new Date("2026-11-06T18:30:00Z");
+
+    await updateSignupGuest({ ...party, guestIndex: 2, data: { arrivedAt } });
+    await updateSignupGuest({
+      ...party,
+      guestIndex: 0,
+      data: { donationRappen: 750, donationMethod: "cash" },
+    });
+    await updateSignupGuest({
+      ...party,
+      guestIndex: 2,
+      data: { donationRappen: 1000 },
+    });
+
+    expect(await rowsOf(party.submissionId)).toMatchObject([
+      {
+        guestIndex: 0,
+        arrivedAt: null,
+        donationRappen: 750,
+        donationMethod: "cash",
+      },
+      {
+        guestIndex: 2,
+        arrivedAt,
+        donationRappen: 1000,
+        donationMethod: "twint",
+      },
+    ]);
+  });
+
+  it("keeps each person's share of their price, everyone else paying in full", async () => {
+    const party = await partyOfThree();
+
+    await updateSignupGuest({
+      ...party,
+      guestIndex: 1,
+      data: { priceShare: "none" },
+    });
+    await updateSignupGuest({
+      ...party,
+      guestIndex: 2,
+      data: { priceShare: "half", arrivedAt: null },
+    });
+    await updateSignupGuest({
+      ...party,
+      guestIndex: 0,
+      data: { donationRappen: 500 },
+    });
+
+    expect(await rowsOf(party.submissionId)).toMatchObject([
+      { guestIndex: 0, priceShare: "full", donationRappen: 500 },
+      { guestIndex: 1, priceShare: "none" },
+      { guestIndex: 2, priceShare: "half" },
+    ]);
+  });
+
+  it("refuses a person beyond the party, and a signup of another event", async () => {
+    const party = await partyOfThree();
+    const other = await createTestEvent(4);
+
+    await expect(
+      updateSignupGuest({ ...party, guestIndex: 3, data: { arrivedAt: null } }),
+    ).rejects.toBeInstanceOf(SignupNotFoundError);
+    await expect(
+      updateSignupGuest({
+        ...party,
+        eventId: other.event.id,
+        guestIndex: 0,
+        data: { arrivedAt: new Date() },
+      }),
+    ).rejects.toBeInstanceOf(SignupNotFoundError);
+    expect(await rowsOf(party.submissionId)).toEqual([]);
+  });
+
+  it("refuses a donation that isn't a whole, positive number of Rappen", async () => {
+    const party = await partyOfThree();
+
+    for (const donationRappen of [-100, 12.5]) {
+      await expect(
+        updateSignupGuest({
+          ...party,
+          guestIndex: 0,
+          data: { donationRappen },
+        }),
+      ).rejects.toBeInstanceOf(RangeError);
+    }
+  });
+
+  it("keeps a custom amount with its share, and drops it for any other share", async () => {
+    const party = await partyOfThree();
+
+    await updateSignupGuest({
+      ...party,
+      guestIndex: 1,
+      data: { priceShare: "custom", customPriceRappen: 3250 },
+    });
+    expect(await rowsOf(party.submissionId)).toMatchObject([
+      { guestIndex: 1, priceShare: "custom", customPriceRappen: 3250 },
+    ]);
+
+    await updateSignupGuest({
+      ...party,
+      guestIndex: 1,
+      data: { priceShare: "half" },
+    });
+    expect(await rowsOf(party.submissionId)).toMatchObject([
+      { guestIndex: 1, priceShare: "half", customPriceRappen: null },
+    ]);
+  });
+
+  it("refuses a custom share without its amount, or an amount without it", async () => {
+    const party = await partyOfThree();
+
+    for (const data of [
+      { priceShare: "custom" as const },
+      { priceShare: "custom" as const, customPriceRappen: null },
+      { priceShare: "half" as const, customPriceRappen: 3000 },
+      { customPriceRappen: 3000 },
+      { priceShare: "custom" as const, customPriceRappen: -100 },
+      { priceShare: "custom" as const, customPriceRappen: 12.5 },
+      { priceShare: "custom" as const, customPriceRappen: 1_000_001 },
+    ]) {
+      await expect(
+        updateSignupGuest({ ...party, guestIndex: 0, data }),
+      ).rejects.toBeInstanceOf(RangeError);
+    }
+    expect(await rowsOf(party.submissionId)).toEqual([]);
+  });
+});
+
+describe("updateSignupStatus and the admin's confirmation mark", () => {
+  it("clears the mark, which spoke of the old status's mail", async () => {
+    const fixture = await createTestEvent(4);
+    const { id } = await signUp(fixture);
+    await updateSignupBookkeeping({
+      eventId: fixture.event.id,
+      submissionId: id,
+      data: { confirmationMarkedSent: true },
+    });
+
+    await updateSignupStatus({
+      eventId: fixture.event.id,
+      submissionId: id,
+      status: "waitlisted",
+    });
+
+    const after = await prisma.formSubmission.findUniqueOrThrow({
+      where: { id },
+    });
+    expect(after.confirmationMarkedSent).toBeNull();
   });
 });

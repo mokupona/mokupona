@@ -5,6 +5,13 @@ import { FormVersionChangedError } from "./form-submission.server";
 import { prisma } from "~/db.server";
 import { MAX_ADMIN_NOTE_LENGTH } from "~/features/signup-form/bookkeeping";
 import {
+  MAX_CUSTOM_PRICE_RAPPEN,
+  MAX_DONATION_RAPPEN,
+  MAX_RECEIVED_RAPPEN,
+  type PaymentMethod,
+  type PriceShare,
+} from "~/features/signup-form/payments";
+import {
   ACTIVE_SIGNUP_STATUSES,
   decideSignupStatus,
   normalizeSignupEmail,
@@ -21,6 +28,14 @@ export class DuplicateSignupError extends Error {
   }
 }
 
+/** An admin closed the event's signups: it takes no new ones. */
+export class SignupsClosedError extends Error {
+  constructor() {
+    super("The event's signups are closed");
+    this.name = "SignupsClosedError";
+  }
+}
+
 export class SignupNotFoundError extends Error {
   constructor() {
     super("No such signup for this event");
@@ -28,7 +43,26 @@ export class SignupNotFoundError extends Error {
   }
 }
 
+/**
+ * Cancelling this person would leave their group with nobody in it: that's
+ * cancelling the signup.
+ */
+export class LastGuestError extends Error {
+  constructor() {
+    super("The last person in a signup can't be cancelled on their own");
+    this.name = "LastGuestError";
+  }
+}
+
 type Tx = Prisma.TransactionClient;
+
+/**
+ * The people in a signup who take no seat: helpers, and anyone cancelled on
+ * their own while the rest of the group still comes.
+ */
+const SEATLESS_GUEST = {
+  OR: [{ helper: true }, { cancelledAt: { not: null } }],
+} satisfies Prisma.SignupGuestWhereInput;
 
 function submissionsOf(formId: string) {
   return { formVersion: { formId } } satisfies Prisma.FormSubmissionWhereInput;
@@ -50,20 +84,26 @@ async function lockForSeatChanges(tx: Tx, eventId: string) {
 
   return tx.event.findUniqueOrThrow({
     where: { id: eventId },
-    select: { slots: true, formId: true },
+    select: { slots: true, formId: true, signupsClosedAt: true },
   });
 }
 
 async function confirmedSeatsInTx(tx: Tx, eventId: string, formId: string) {
+  const confirmed = { ...submissionsOf(formId), status: "confirmed" };
   const { _sum } = await tx.formSubmission.aggregate({
     _sum: { seats: true },
-    where: { ...submissionsOf(formId), status: "confirmed" },
+    where: confirmed,
+  });
+  // a helper in a confirmed party takes no seat, and nor does someone in it
+  // who was cancelled on their own
+  const seatless = await tx.signupGuest.count({
+    where: { ...SEATLESS_GUEST, submission: confirmed },
   });
   // rows from before signup forms were configurable: one seat each, and all
   // of them were accepted
   const legacySeats = await tx.eventResponse.count({ where: { eventId } });
 
-  return (_sum.seats ?? 0) + legacySeats;
+  return (_sum.seats ?? 0) - seatless + legacySeats;
 }
 
 async function hasActiveSignup(
@@ -88,7 +128,8 @@ async function hasActiveSignup(
 /**
  * Stores a signup as confirmed when the whole party still fits, otherwise on
  * the waiting list. A smaller party that arrives later and fits is confirmed
- * even while a bigger one waits, so no seat stays empty.
+ * even while a bigger one waits, so no seat stays empty. Refused once an
+ * admin closed the signups, read under the lock so none slips in after.
  */
 export async function createEventSignup({
   eventId,
@@ -111,7 +152,11 @@ export async function createEventSignup({
   const normalizedEmail = normalizeSignupEmail(email);
 
   return prisma.$transaction(async (tx) => {
-    const { slots, formId } = await lockForSeatChanges(tx, eventId);
+    const { slots, formId, signupsClosedAt } = await lockForSeatChanges(
+      tx,
+      eventId,
+    );
+    if (signupsClosedAt) throw new SignupsClosedError();
 
     const version = await tx.formVersion.findUniqueOrThrow({
       where: { id: formVersionId },
@@ -182,7 +227,9 @@ export async function updateSignupStatus({
 
     await tx.formSubmission.update({
       where: { id: submissionId },
-      data: { status },
+      // a mark said whether the mail for the old status went out; the new
+      // status calls for another mail
+      data: { status, confirmationMarkedSent: null },
     });
 
     return { previous };
@@ -190,8 +237,20 @@ export async function updateSignupStatus({
 }
 
 /**
- * The admin's own bookkeeping for a signup: which halves of the payment are
- * in, and a note. Touches nothing the guest or the seats depend on.
+ * The admin's own bookkeeping for a signup: whether the party pays in two
+ * halves or in one payment, which of them are in and how they came, which
+ * mails went out by hand, and a note. Touches nothing the guest or the seats
+ * depend on.
+ *
+ * A first half (or the one payment) ticked as paid when it wasn't also ticks
+ * the payment reminder: a party that has paid needs no reminder, and the
+ * second half is paid on the night. Unticking it again leaves the reminder
+ * as it is, and so does saving a first half that was already ticked.
+ *
+ * What came in for a payment, when it wasn't the amount asked for, belongs
+ * to that payment as the party pays: switching between halves and one
+ * payment clears both amounts, whatever `data` says, since the first half's
+ * amount would otherwise stand for the whole price, or the other way round.
  */
 export async function updateSignupBookkeeping({
   eventId,
@@ -201,11 +260,31 @@ export async function updateSignupBookkeeping({
   eventId: string;
   submissionId: string;
   data: {
+    singlePayment?: boolean;
     firstHalfPaid?: boolean;
     secondHalfPaid?: boolean;
+    firstHalfMethod?: PaymentMethod;
+    secondHalfMethod?: PaymentMethod;
+    firstHalfReceivedRappen?: number | null;
+    secondHalfReceivedRappen?: number | null;
+    confirmationMarkedSent?: boolean | null;
+    paymentReminderSent?: boolean;
     adminNote?: string;
   };
 }): Promise<void> {
+  for (const [paid, received] of [
+    [data.firstHalfPaid, data.firstHalfReceivedRappen],
+    [data.secondHalfPaid, data.secondHalfReceivedRappen],
+  ] as const) {
+    if (received == null) continue;
+    if (!isRappenInRange(received, MAX_RECEIVED_RAPPEN)) {
+      throw new RangeError("What came in is a whole number of Rappen in range");
+    }
+    // only a payment that came in has an amount that came in
+    if (paid === false) {
+      throw new RangeError("An unpaid payment has nothing that came in");
+    }
+  }
   if (
     data.adminNote !== undefined &&
     data.adminNote.length > MAX_ADMIN_NOTE_LENGTH
@@ -214,16 +293,195 @@ export async function updateSignupBookkeeping({
       `Admin notes are at most ${MAX_ADMIN_NOTE_LENGTH} characters`,
     );
   }
-  const { count } = await prisma.formSubmission.updateMany({
+  const where = {
+    id: submissionId,
+    formVersion: { form: { event: { id: eventId } } },
+  } satisfies Prisma.FormSubmissionWhereInput;
+  // matches no row
+  const nowhere = { id: { in: [] } } satisfies Prisma.FormSubmissionWhereInput;
+  const { firstHalfReceivedRappen, secondHalfReceivedRappen, ...rest } = data;
+  const received = {
+    ...(firstHalfReceivedRappen !== undefined && { firstHalfReceivedRappen }),
+    ...(secondHalfReceivedRappen !== undefined && { secondHalfReceivedRappen }),
+  };
+
+  const [, , , { count }] = await prisma.$transaction([
+    // read before the ticks below land, so only a newly paid half counts
+    prisma.formSubmission.updateMany({
+      where: data.firstHalfPaid ? { ...where, firstHalfPaid: false } : nowhere,
+      data: { paymentReminderSent: true },
+    }),
+    // the amounts that came in, as long as the party still pays the way it
+    // did when they were typed
+    prisma.formSubmission.updateMany({
+      where:
+        Object.keys(received).length === 0
+          ? nowhere
+          : data.singlePayment === undefined
+            ? where
+            : { ...where, singlePayment: data.singlePayment },
+      data: received,
+    }),
+    // and none once it switches between halves and one payment
+    prisma.formSubmission.updateMany({
+      where:
+        data.singlePayment === undefined
+          ? nowhere
+          : { ...where, singlePayment: !data.singlePayment },
+      data: { firstHalfReceivedRappen: null, secondHalfReceivedRappen: null },
+    }),
+    prisma.formSubmission.updateMany({ where, data: rest }),
+  ]);
+  if (count === 0) throw new SignupNotFoundError();
+}
+
+/**
+ * The admin's bookkeeping for one person in a signup: whether they've
+ * arrived, what they gave, what share of their price they pay (with the
+ * amount, when an admin set it themselves), and whether they're a helper
+ * (who takes no seat). `guestIndex` is their place in the booking
+ * (0 is the signer); one past the party is refused like a missing signup.
+ */
+export async function updateSignupGuest({
+  eventId,
+  submissionId,
+  guestIndex,
+  data,
+}: {
+  eventId: string;
+  submissionId: string;
+  guestIndex: number;
+  data: {
+    arrivedAt?: Date | null;
+    donationRappen?: number | null;
+    donationMethod?: PaymentMethod;
+    priceShare?: PriceShare;
+    customPriceRappen?: number | null;
+    helper?: boolean;
+  };
+}): Promise<void> {
+  if (
+    data.donationRappen != null &&
+    !isRappenInRange(data.donationRappen, MAX_DONATION_RAPPEN)
+  ) {
+    throw new RangeError("A donation is a whole number of Rappen in range");
+  }
+  if (
+    data.customPriceRappen != null &&
+    !isRappenInRange(data.customPriceRappen, MAX_CUSTOM_PRICE_RAPPEN)
+  ) {
+    throw new RangeError("A custom price is a whole number of Rappen in range");
+  }
+  // only a custom share has an amount, and it always comes with one
+  if (
+    (data.priceShare === "custom") !==
+    (data.customPriceRappen !== undefined && data.customPriceRappen !== null)
+  ) {
+    throw new RangeError("A custom price share comes with its amount");
+  }
+  // any other share drops the amount a custom one had
+  const update =
+    data.priceShare !== undefined && data.priceShare !== "custom"
+      ? { ...data, customPriceRappen: null }
+      : data;
+
+  const submission = await prisma.formSubmission.findFirst({
     where: {
       id: submissionId,
       formVersion: { form: { event: { id: eventId } } },
     },
-    data,
+    select: { seats: true },
   });
-  if (count === 0) throw new SignupNotFoundError();
+  if (
+    !submission ||
+    !Number.isInteger(guestIndex) ||
+    guestIndex < 0 ||
+    guestIndex >= submission.seats
+  ) {
+    throw new SignupNotFoundError();
+  }
+
+  await prisma.signupGuest.upsert({
+    where: { submissionId_guestIndex: { submissionId, guestIndex } },
+    create: { submissionId, guestIndex, ...update },
+    update,
+  });
 }
 
+function isRappenInRange(amount: number, max: number): boolean {
+  return Number.isInteger(amount) && amount >= 0 && amount <= max;
+}
+
+/**
+ * An admin cancelling one person in a group while the rest keep their place,
+ * or bringing them back. A cancelled person takes no seat and pays nothing.
+ * The last person still in a group can't be cancelled on their own: that's
+ * cancelling the signup. Bringing someone back to a confirmed group may
+ * overbook the event, like confirming a group may. `guestIndex` is their
+ * place in the booking (0 is the signer); one past the party is refused like
+ * a missing signup.
+ */
+export async function setSignupGuestCancelled({
+  eventId,
+  submissionId,
+  guestIndex,
+  cancelled,
+}: {
+  eventId: string;
+  submissionId: string;
+  guestIndex: number;
+  cancelled: boolean;
+}): Promise<{ changed: boolean; status: SignupStatus }> {
+  return prisma.$transaction(async (tx) => {
+    const { formId } = await lockForSeatChanges(tx, eventId);
+
+    const submission = await tx.formSubmission.findFirst({
+      where: { id: submissionId, ...submissionsOf(formId) },
+      select: {
+        seats: true,
+        status: true,
+        guestBookkeeping: {
+          where: { cancelledAt: { not: null } },
+          select: { guestIndex: true },
+        },
+      },
+    });
+    if (
+      !submission ||
+      !Number.isInteger(guestIndex) ||
+      guestIndex < 0 ||
+      guestIndex >= submission.seats
+    ) {
+      throw new SignupNotFoundError();
+    }
+
+    const status = toSignupStatus(submission.status);
+    const cancelledBefore = submission.guestBookkeeping.map(
+      (guest) => guest.guestIndex,
+    );
+    if (cancelledBefore.includes(guestIndex) === cancelled) {
+      return { changed: false, status };
+    }
+    if (cancelled && submission.seats - cancelledBefore.length <= 1) {
+      throw new LastGuestError();
+    }
+
+    const cancelledAt = cancelled ? new Date() : null;
+    await tx.signupGuest.upsert({
+      where: { submissionId_guestIndex: { submissionId, guestIndex } },
+      create: { submissionId, guestIndex, cancelledAt },
+      update: { cancelledAt },
+    });
+
+    return { changed: true, status };
+  });
+}
+
+/**
+ * The seats an event's signups take, by status. A helper (ticked on the
+ * signup sheet) takes none, so an event isn't full because of its helpers,
+ * and nor does someone cancelled on their own while their group still comes.
+ */
 export interface SeatCounts {
   confirmed: number;
   waitlisted: number;
@@ -247,6 +505,9 @@ export async function getSeatCountsByEvent(
       select: {
         status: true,
         seats: true,
+        _count: {
+          select: { guestBookkeeping: { where: SEATLESS_GUEST } },
+        },
         formVersion: {
           select: { form: { select: { event: { select: { id: true } } } } },
         },
@@ -259,11 +520,11 @@ export async function getSeatCountsByEvent(
     }),
   ]);
 
-  for (const { status, seats, formVersion } of submissions) {
+  for (const { status, seats, _count, formVersion } of submissions) {
     const eventId = formVersion.form.event?.id;
     if (!eventId) continue;
     countsFor(eventId)[status === "waitlisted" ? "waitlisted" : "confirmed"] +=
-      seats;
+      seats - _count.guestBookkeeping;
   }
   for (const { eventId, _count } of legacy) {
     countsFor(eventId).confirmed += _count._all;
@@ -284,6 +545,11 @@ export async function getSignupForMail(submissionId: string) {
     select: {
       answers: true,
       email: true,
+      // the people cancelled on their own, whom the mail leaves out
+      guestBookkeeping: {
+        where: { cancelledAt: { not: null } },
+        select: { guestIndex: true },
+      },
       formVersion: {
         select: {
           id: true,

@@ -22,7 +22,7 @@ import {
   EventFactList,
   EventStory,
 } from "~/features/events/components/event-view";
-import { isPastEvent } from "~/features/events/event-status";
+import { isAfterEventDay, isPastEvent } from "~/features/events/event-status";
 import { toEventDetailModel } from "~/features/events/view-models.server";
 import { getViewForField, type FieldDescriptor } from "~/features/forms/fields";
 import { HoneypotField } from "~/features/forms/honeypot-field";
@@ -47,6 +47,7 @@ import {
   createEventSignup,
   DuplicateSignupError,
   getSeatCounts,
+  SignupsClosedError,
 } from "~/models/event-signup.server";
 import {
   getEventWithCurrentFormVersion,
@@ -80,21 +81,28 @@ export async function loader({ params }: Route.LoaderArgs) {
   );
 
   // the gallery and the volunteer credits belong to evenings that already
-  // happened; upcoming events pay nothing for them, and only they need the
-  // seat count
-  const isPast = isPastEvent(event.date, new Date());
+  // happened; upcoming events pay nothing for them, and only those still
+  // taking signups (through the end of the event's day) need the seat count
+  const now = new Date();
+  const isPast = isPastEvent(event.date, now);
+  const takesSignups =
+    !isAfterEventDay(event.date, now) && event.signupsClosedAt === null;
   const [gallery, volunteers, seats] = await Promise.all([
     isPast ? loadEventGallerySection(event.id) : null,
     isPast ? listVolunteersForEvent(event.id) : [],
-    isPast ? null : getSeatCounts(event.id),
+    takesSignups ? getSeatCounts(event.id) : null,
   ]);
+  // a snapshot for the page; the action decides again under a lock
+  const left = seats ? seatsLeft(event.slots, seats.confirmed) : null;
 
   return {
     event: toEventDetailModel(event),
     formFields: parseStoredFormSchemaOrLog(version),
     formVersionId: version.id,
-    // a snapshot for the page; the action decides again under a lock
-    seatsLeft: seats ? seatsLeft(event.slots, seats.confirmed) : null,
+    // the count only leaves the server for an event that shows it; any
+    // other page learns no more than whether it's full
+    seatsLeft: event.showSeatsLeft ? left : null,
+    fullyBooked: left === 0,
     gallery,
     volunteers: volunteers.map((volunteer) =>
       toPerson(volunteer, volunteer.role),
@@ -119,6 +127,16 @@ function waitlistedToast(t: Text) {
   } as const;
 }
 
+// a form sent from a page loaded before an admin closed the signups; the
+// page it lands on says they're closed instead of showing the form
+function signupsClosedRedirect(eventId: string, t: Text) {
+  return redirectWithToast(`/events/${eventId}#sign-up`, {
+    title: t("signup.toast.closedTitle"),
+    description: t("signup.toast.closedBody"),
+    type: "error",
+  });
+}
+
 export async function action({ params, request, context }: Route.ActionArgs) {
   const { eventId } = params;
   const logger = context.get(requestLoggerContext);
@@ -127,8 +145,17 @@ export async function action({ params, request, context }: Route.ActionArgs) {
     await getEventWithCurrentFormVersion(eventId).then(publishedVersion),
   );
 
-  if (isPastEvent(event.date, new Date())) {
+  if (isAfterEventDay(event.date, new Date())) {
     throw new Response("Forbidden", { status: 403 });
+  }
+
+  if (event.signupsClosedAt) {
+    logger.info(
+      { ip: getClientIPAddress(request), event: event.id },
+      "Rejected an event signup after the signups were closed",
+    );
+
+    return signupsClosedRedirect(event.id, await getText());
   }
 
   const formFields = parseStoredFormSchemaOrLog(version);
@@ -223,6 +250,15 @@ export async function action({ params, request, context }: Route.ActionArgs) {
       );
 
       return submission.reply({ formErrors: [t("signup.error.duplicate")] });
+    }
+
+    if (reason instanceof SignupsClosedError) {
+      logger.info(
+        { ip: getClientIPAddress(request), event: event.id, email },
+        "Event signup arrived just after the signups were closed",
+      );
+
+      return signupsClosedRedirect(event.id, t);
     }
 
     if (reason instanceof FormVersionChangedError) {
@@ -327,15 +363,28 @@ export default function EventPage({
   loaderData,
   actionData,
 }: Route.ComponentProps) {
-  const { event, formFields, formVersionId, seatsLeft, gallery, volunteers } =
-    loaderData;
+  const {
+    event,
+    formFields,
+    formVersionId,
+    seatsLeft,
+    fullyBooked,
+    gallery,
+    volunteers,
+  } = loaderData;
   const t = useText();
 
-  const eventIsPast = isPastEvent(new Date(event.date), new Date());
-  const signupFields = eventIsPast ? null : formFields;
+  const now = new Date();
+  const eventIsPast = isPastEvent(new Date(event.date), now);
+  // the form stays up through the event's day, after the start too
+  const signupsOver = isAfterEventDay(new Date(event.date), now);
+  const signupFields = signupsOver || event.signupsClosed ? null : formFields;
+  // a closed event keeps its sidebar, with the facts and a word on why
+  // there's no form
+  const showsSidebar = !signupsOver && (signupFields || event.signupsClosed);
   const gridClasses = cn(
     "grid items-start gap-8",
-    !eventIsPast && "lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]",
+    !signupsOver && "lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]",
   );
 
   return (
@@ -347,7 +396,7 @@ export default function EventPage({
       <div className={gridClasses}>
         <EventStory event={event} />
 
-        {signupFields ? (
+        {showsSidebar ? (
           // no fill — a single rule separates the sidebar from the story,
           // stacking above it on mobile and beside it from lg up
           <aside
@@ -359,19 +408,37 @@ export default function EventPage({
                 sits on a wrapper: the halo positions its element relative,
                 which would undo the aside's sticky. */}
             <div data-halo className="flex flex-col gap-4">
-              <EventFactList event={event} seatsLeft={seatsLeft} />
+              <EventFactList
+                event={event}
+                seatsLeft={seatsLeft}
+                fullyBooked={fullyBooked}
+              />
 
               <div aria-hidden className="bg-border h-px" />
 
-              <h2 className="text-xl font-light">{t("signup.heading")}</h2>
+              {signupFields ? (
+                <>
+                  <h2 className="text-xl font-light">{t("signup.heading")}</h2>
 
-              <SignupForm
-                key={JSON.stringify(signupFields)}
-                formFields={signupFields}
-                formVersionId={formVersionId}
-                seatsLeft={seatsLeft}
-                lastResult={actionData}
-              />
+                  <SignupForm
+                    key={JSON.stringify(signupFields)}
+                    formFields={signupFields}
+                    formVersionId={formVersionId}
+                    seatsLeft={seatsLeft}
+                    fullyBooked={fullyBooked}
+                    lastResult={actionData}
+                  />
+                </>
+              ) : (
+                <>
+                  <h2 className="text-xl font-light">
+                    {t("signup.closed.heading")}
+                  </h2>
+                  <p className="text-foreground/80 text-sm leading-normal font-light whitespace-pre-line">
+                    {t("signup.closed.body")}
+                  </p>
+                </>
+              )}
             </div>
           </aside>
         ) : null}
@@ -388,11 +455,14 @@ function SignupForm({
   formFields,
   formVersionId,
   seatsLeft,
+  fullyBooked,
   lastResult,
 }: {
   formFields: FieldDescriptor[];
   formVersionId: string;
+  /** null where the event keeps the count to itself */
   seatsLeft: number | null;
+  fullyBooked: boolean;
   lastResult: Route.ComponentProps["actionData"];
 }) {
   const t = useText();
@@ -411,9 +481,10 @@ function SignupForm({
   });
 
   // the server decides again when the form arrives; this only says what to
-  // expect with the seats left when the page loaded
+  // expect with the seats left when the page loaded. Without the count, a
+  // group too big for the last seats learns it from the reply.
   const party = partySize(form.value ?? {});
-  const willWait = seatsLeft !== null && party > seatsLeft;
+  const willWait = fullyBooked || (seatsLeft !== null && party > seatsLeft);
 
   // the statistics' signup funnel: the first touch of the form, then every
   // press of submit (valid or not; the stored signup is counted server-side)
@@ -496,7 +567,7 @@ function SignupForm({
         </Button>
 
         <p className="text-muted-foreground text-center text-xs leading-normal">
-          {seatsLeft === 0 ? t("signup.footnoteFull") : t("signup.footnote")}
+          {fullyBooked ? t("signup.footnoteFull") : t("signup.footnote")}
         </p>
       </Form>
     </FormProvider>

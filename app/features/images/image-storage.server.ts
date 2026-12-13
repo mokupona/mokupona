@@ -11,7 +11,12 @@ export type ImageFolder =
   | "events"
   | "board-members"
   | "volunteers"
-  | "event-gallery";
+  | "event-gallery"
+  // the private guest albums (app/models/guest-album.server.ts)
+  | "guest-album"
+  // pictures pasted into mail messages, which no table refers to: only the
+  // mails do, so nothing ever cleans them up
+  | "mail";
 
 function imageProviderName(env: NodeJS.ProcessEnv) {
   return env.IMAGE_PROVIDER ?? "local";
