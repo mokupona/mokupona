@@ -35,6 +35,11 @@ update in place and delete what's no longer true.
 
 ## Status
 
+- 2026-12-14: Proposal now uses 1.5 prep days (1 day in the production
+  kitchen, 0.5 at home): full service CHF 12,266.58, table service
+  CHF 10,963.25 (proposed), participant service CHF 9,753.25. Big kitchen
+  option removed from the pricing sheet; only the small kitchen is used.
+
 - 2026-12-14: Pricing sheet: prep days (0.5 to 2) and production kitchen
   days (0 to 2) are now separate options. Idea: 1.5 prep days = 1 day in the
   production kitchen + 0.5 day at home. Chefs on the day follow the number of
