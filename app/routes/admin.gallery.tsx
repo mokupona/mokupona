@@ -237,7 +237,14 @@ export const meta: Route.MetaFunction = ({ loaderData }) => [
   },
 ];
 
-function deletePhotoDescription(sharedWith: GalleryEventLabel[]): string {
+function deletePhotoDescription(
+  sharedWith: GalleryEventLabel[],
+  inGuestAlbum: boolean,
+): string {
+  if (inGuestAlbum) {
+    return "This photo is in the event's guest album, so deleting it here only takes it off the public gallery. It stays in the guest album.";
+  }
+
   if (sharedWith.length === 0) {
     return "This photo isn't linked to any other event, so deleting it also deletes the file. This can't be undone.";
   }
@@ -511,7 +518,10 @@ function EventGalleryManager({
                               Delete this photo?
                             </DialogTitle>
                             <DialogDescription>
-                              {deletePhotoDescription(entry.sharedWith)}
+                              {deletePhotoDescription(
+                                entry.sharedWith,
+                                entry.inGuestAlbum,
+                              )}
                             </DialogDescription>
                           </div>
                         </div>

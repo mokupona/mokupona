@@ -37,6 +37,8 @@ export interface GalleryEntry {
 export interface GalleryEntryWithReuse extends GalleryEntry {
   /** the other events whose gallery shows the very same image */
   sharedWith: GalleryEventLabel[];
+  /** whether a guest album holds the image, which then outlives the unlink */
+  inGuestAlbum: boolean;
 }
 
 /** Image scalars plus the metadata the entry itself does not carry. */
@@ -68,6 +70,7 @@ const ENTRY_WITH_REUSE_SELECT = {
       galleryLinks: {
         select: { eventId: true, event: { select: { id: true, title: true } } },
       },
+      guestAlbumLinks: { select: { id: true }, take: 1 },
     },
   },
 } satisfies Prisma.EventGalleryImageSelect;
@@ -101,7 +104,7 @@ function toGalleryEntry(row: EntryRow): GalleryEntry {
 function toGalleryEntryWithReuse(
   row: EntryWithReuseRow,
 ): GalleryEntryWithReuse {
-  const { altText, galleryLinks, ...image } = row.image;
+  const { altText, galleryLinks, guestAlbumLinks, ...image } = row.image;
 
   return {
     id: row.id,
@@ -113,6 +116,7 @@ function toGalleryEntryWithReuse(
     sharedWith: galleryLinks
       .filter((entry) => entry.eventId !== row.event.id)
       .map((entry) => entry.event),
+    inGuestAlbum: guestAlbumLinks.length > 0,
   };
 }
 

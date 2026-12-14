@@ -12,6 +12,8 @@ export type ImageFolder =
   | "board-members"
   | "volunteers"
   | "event-gallery"
+  // the private guest albums (app/models/guest-album.server.ts)
+  | "guest-album"
   // pictures pasted into mail messages, which no table refers to: only the
   // mails do, so nothing ever cleans them up
   | "mail";

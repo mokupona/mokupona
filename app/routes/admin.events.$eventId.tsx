@@ -162,6 +162,12 @@ export default function EventPage({ loaderData }: Route.ComponentProps) {
             Gallery
           </Link>
           <Link
+            to="photos"
+            className={buttonVariants({ variant: "ghost", size: "sm" })}
+          >
+            Guest album
+          </Link>
+          <Link
             to="edit"
             className={buttonVariants({ variant: "ghost", size: "sm" })}
           >

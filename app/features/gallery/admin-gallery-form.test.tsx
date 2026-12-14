@@ -32,6 +32,7 @@ function entry(id: string): GalleryEntryWithReuse {
     },
     event: { id: "event-1", title: "nine courses", date: new Date() },
     sharedWith: [],
+    inGuestAlbum: false,
   };
 }
 

@@ -15,4 +15,6 @@ export type GalleryLayoutVariant = "page" | "section";
 export interface GalleryLayoutProps {
   images: GalleryImageModel[];
   variant?: GalleryLayoutVariant;
+  /** offer each photo's full-size file in the viewer (the guest albums) */
+  showFullSize?: boolean;
 }
