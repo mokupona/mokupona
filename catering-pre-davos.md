@@ -35,6 +35,13 @@ update in place and delete what's no longer true.
 
 ## Status
 
+- 2026-12-14: Chefs split into day chefs (9:00 to 17:00, CHF 300) and extra
+  service chefs (17:00 to 22:00, CHF 200). Day chefs = base for the dish
+  count, +1 for full service; service extras +1 full and table, +0
+  participant. Proposal (5 dishes, base 4): full CHF 10,771.58, table
+  CHF 9,753.25 (proposed), participant CHF 8,873.25. The pricing sheet's
+  dish table has 5 base chefs for 5 dishes, the proposal 4.
+
 - 2026-12-14: Proposal now uses 1.5 prep days (1 day in the production
   kitchen, 0.5 at home): full service CHF 12,266.58, table service
   CHF 10,963.25 (proposed), participant service CHF 9,753.25. Big kitchen
