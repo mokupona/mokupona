@@ -100,12 +100,6 @@ describe("join action", () => {
     });
   });
 
-  it("keeps email signup open when only google is closed", async () => {
-    await setAuthToggleEnabled("google", false);
-
-    expect(readReply(await submit(fromBrowser())).status).toBe(200);
-  });
-
   it("answers a filled spam trap with the success redirect", async () => {
     await expectFakeSuccess(await submit(fromBot()));
   });

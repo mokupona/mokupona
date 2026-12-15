@@ -15,30 +15,19 @@ afterEach(async () => {
 
 describe("auth settings store", () => {
   it("leaves every toggle open until something closes one", async () => {
-    expect(await getAuthSettings()).toEqual({
-      emailSignup: true,
-      google: true,
-    });
+    expect(await getAuthSettings()).toEqual({ emailSignup: true });
   });
 
-  it("closes toggles independently of each other", async () => {
+  it("closes and reopens a toggle", async () => {
     await setAuthToggleEnabled("emailSignup", false);
-
     expect(await isAuthToggleEnabled("emailSignup")).toBe(false);
-    expect(await isAuthToggleEnabled("google")).toBe(true);
 
-    await setAuthToggleEnabled("google", false);
     await setAuthToggleEnabled("emailSignup", true);
-
-    expect(await getAuthSettings()).toEqual({
-      emailSignup: true,
-      google: false,
-    });
+    expect(await getAuthSettings()).toEqual({ emailSignup: true });
   });
 
   it("keeps what was set in the database, so a restart doesn't reopen it", async () => {
     await setAuthToggleEnabled("emailSignup", false);
-    await setAuthToggleEnabled("google", false);
 
     // what a fresh process finds: nothing in memory, only the rows
     expect(
@@ -46,30 +35,21 @@ describe("auth settings store", () => {
         select: { toggle: true, enabled: true },
         orderBy: { toggle: "asc" },
       }),
-    ).toEqual([
-      { toggle: "emailSignup", enabled: false },
-      { toggle: "google", enabled: false },
-    ]);
+    ).toEqual([{ toggle: "emailSignup", enabled: false }]);
   });
 
   it("ignores a stored toggle the code no longer knows", async () => {
     await prisma.authSetting.create({
-      data: { toggle: "retired", enabled: false },
+      data: { toggle: "google", enabled: false },
     });
 
-    expect(await getAuthSettings()).toEqual({
-      emailSignup: true,
-      google: true,
-    });
+    expect(await getAuthSettings()).toEqual({ emailSignup: true });
   });
 
   it("opens every toggle again on reset", async () => {
     await setAuthToggleEnabled("emailSignup", false);
 
-    expect(await resetAuthSettings()).toEqual({
-      emailSignup: true,
-      google: true,
-    });
+    expect(await resetAuthSettings()).toEqual({ emailSignup: true });
     expect(await prisma.authSetting.count()).toBe(0);
   });
 });

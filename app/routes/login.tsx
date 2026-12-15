@@ -12,7 +12,6 @@ import { CheckboxField, ErrorList, Field } from "~/components/forms";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
-import { GOOGLE_DISABLED_ERROR } from "~/features/auth/auth-settings";
 import { auth } from "~/features/auth/auth.server";
 import { GoogleSignInButton } from "~/features/auth/components/google-button";
 import {
@@ -128,8 +127,6 @@ export default function LoginPage({
     },
   });
   const credentialsRejected = authError?.kind === "credentials";
-  // set by the OAuth callback when it turned a google sign-in away
-  const googleRefused = searchParams.get("error") === GOOGLE_DISABLED_ERROR;
 
   return (
     <AuthShell mode="login" search={searchParams.toString()}>
@@ -145,14 +142,6 @@ export default function LoginPage({
         {credentialsRejected ? (
           <AuthNotice variant="destructive">
             {t("auth.login.rejected")}
-          </AuthNotice>
-        ) : null}
-        {googleRefused ? (
-          <AuthNotice
-            variant="destructive"
-            title={t("auth.login.googleOffTitle")}
-          >
-            {t("auth.login.googleOffBody")}
           </AuthNotice>
         ) : null}
         {authError?.kind === "unverified" ? (

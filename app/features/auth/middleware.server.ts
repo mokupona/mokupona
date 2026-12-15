@@ -64,7 +64,7 @@ export async function anonymousAuthPageLoader({
   const user = await context.get(optionalUserContext)();
   if (user) throw redirect("/");
   return {
-    googleEnabled: googleAuthEnabled && (await isAuthToggleEnabled("google")),
+    googleEnabled: googleAuthEnabled,
     emailSignupEnabled: await isAuthToggleEnabled("emailSignup"),
   };
 }

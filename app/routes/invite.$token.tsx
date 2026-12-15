@@ -14,7 +14,6 @@ import { pillVariants } from "~/components/section";
 import { Button, buttonVariants } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
-import { isAuthToggleEnabled } from "~/features/auth/auth-settings.server";
 import { auth, googleAuthEnabled } from "~/features/auth/auth.server";
 import { GoogleSignInButton } from "~/features/auth/components/google-button";
 import { createDisplayNameSchema } from "~/features/auth/form-schemas";
@@ -86,7 +85,7 @@ export const loader = async ({ params, context }: Route.LoaderArgs) => {
       email: invite.email,
       roleName: invite.roleName,
       inviterName: invite.createdBy.name,
-      googleEnabled: googleAuthEnabled && (await isAuthToggleEnabled("google")),
+      googleEnabled: googleAuthEnabled,
     };
   }
 

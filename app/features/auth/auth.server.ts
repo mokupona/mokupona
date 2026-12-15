@@ -2,8 +2,6 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import invariant from "tiny-invariant";
 
-import { googleGate } from "./google-gate.server";
-
 import { prisma } from "~/db.server";
 import { sendTemplate } from "~/features/mail/mail.server";
 import { requestLogger } from "~/logger/request-context.server";
@@ -40,7 +38,6 @@ export const auth = singleton("better-auth", () => {
       },
     },
     socialProviders: googleProvider ? { google: googleProvider } : undefined,
-    hooks: { before: googleGate },
     account: {
       accountLinking: {
         enabled: true,
