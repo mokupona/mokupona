@@ -29,14 +29,13 @@ function load() {
 
 describe("admin settings", () => {
   it("keeps a switched-off toggle in the database, where a restart finds it", async () => {
-    await switchToggle("google", false);
     await switchToggle("emailSignup", false);
 
     expect(await load()).toEqual({
-      authSettings: { emailSignup: false, google: false },
+      authSettings: { emailSignup: false },
     });
     expect(
-      await prisma.authSetting.findUnique({ where: { toggle: "google" } }),
+      await prisma.authSetting.findUnique({ where: { toggle: "emailSignup" } }),
     ).toMatchObject({ enabled: false });
   });
 
@@ -45,6 +44,13 @@ describe("admin settings", () => {
     await switchToggle("emailSignup", true);
 
     expect((await load()).authSettings.emailSignup).toBe(true);
+  });
+
+  it("refuses to switch google sign-in off: it has no switch", async () => {
+    await expect(switchToggle("google", false)).rejects.toMatchObject({
+      status: 400,
+    });
+    expect(await prisma.authSetting.count()).toBe(0);
   });
 
   it("refuses a toggle it doesn't know", async () => {

@@ -21,7 +21,6 @@ import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
 import { fieldShellClassName, Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
-import { isAuthToggleEnabled } from "~/features/auth/auth-settings.server";
 import { authClient } from "~/features/auth/auth.client";
 import { auth, googleAuthEnabled } from "~/features/auth/auth.server";
 import { GoogleMark } from "~/features/auth/components/google-button";
@@ -87,7 +86,7 @@ export const loader = async ({ request, context }: Route.LoaderArgs) => {
       role: { name: user.role.name },
     },
     ...authOverview,
-    googleEnabled: googleAuthEnabled && (await isAuthToggleEnabled("google")),
+    googleEnabled: googleAuthEnabled,
   };
 };
 

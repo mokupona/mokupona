@@ -50,16 +50,6 @@ export const authTexts = defineTexts("auth", {
     default:
       "we couldn't sign you in. check your email and password, then try again.",
   },
-  "login.googleOffTitle": {
-    label: "Log in: Google switched off, title",
-    default: "google sign-in is turned off",
-  },
-  "login.googleOffBody": {
-    label: "Log in: Google switched off, text",
-    default:
-      "google sign-in is switched off right now. use your email address and password instead — if you only ever signed in with google, use forgot password to set one.",
-    kind: "paragraph",
-  },
   "login.unverifiedTitle": {
     label: "Log in: email not verified, title",
     default: "your email isn't verified yet",
