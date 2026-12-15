@@ -9,12 +9,12 @@ import {
   LockIcon,
   Trash2Icon,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { Form, Link, redirect, useFetcher } from "react-router";
+import { useRef, useState } from "react";
+import { Form, Link, redirect, useFetcher, useRevalidator } from "react-router";
 import { toast } from "sonner";
-import { z } from "zod";
 
 import type { Route } from "./+types/admin.events.$eventId_.photos";
+import type { GuestAlbumUploadResult } from "./admin.events.$eventId_.photos_.upload";
 
 import { AdminEmptyState, AdminPageHeader } from "~/components/admin-ui";
 import { Field, fileFieldClassName } from "~/components/forms";
@@ -36,15 +36,11 @@ import {
   GUEST_ALBUM_PASSWORD_MIN_LENGTH,
   hashGuestAlbumPassword,
 } from "~/features/guest-album/access.server";
-import { withParsedImageForm } from "~/features/images/image-form-action.server";
-import {
-  destroyImages,
-  storeImages,
-} from "~/features/images/image-storage.server";
+import { destroyImages } from "~/features/images/image-storage.server";
+import { shrinkPhoto } from "~/features/images/shrink-photo";
 import { cn } from "~/lib/utils";
 import { getEventById } from "~/models/event.server";
 import {
-  addGuestAlbumPhotos,
   createGuestAlbum,
   getGuestAlbumForEvent,
   removeGuestAlbumPhoto,
@@ -58,21 +54,11 @@ import {
   requireFound,
   unknownIntent,
 } from "~/shared/http.server";
-import {
-  imageFileSchema,
-  MAX_GALLERY_FILES,
-  VALID_IMAGE_TYPES,
-} from "~/shared/image";
 import { redirectWithToast } from "~/utils/toast.server";
 
 // The staging portal of a dinner's private guest album: set the password,
 // upload and arrange the photos, pick which ones also go on the public
 // gallery, then open the album and send the guests the link and password.
-
-const UploadSchema = z.object({
-  intent: z.literal("upload"),
-  caption: z.string().trim().optional(),
-});
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const event = await getEventById(params.eventId).then(requireFound);
@@ -82,7 +68,6 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     event: { id: event.id, title: event.title },
     album,
     guestUrl: new URL(`/events/${event.id}/photos`, getDomainUrl(request)).href,
-    maxFiles: MAX_GALLERY_FILES,
     passwordMinLength: GUEST_ALBUM_PASSWORD_MIN_LENGTH,
   };
 }
@@ -104,86 +89,10 @@ function readPassword(formData: FormData): string | SubmissionResult {
   return password;
 }
 
-const albumList = new Intl.ListFormat("en", {
-  style: "long",
-  type: "conjunction",
-});
-
 export async function action({ params, request }: Route.ActionArgs) {
   const { eventId } = params;
   const event = await getEventById(eventId).then(requireFound);
   const path = `/admin/events/${eventId}/photos`;
-
-  if (request.headers.get("content-type")?.includes("multipart/form-data")) {
-    return withParsedImageForm(request, {
-      fieldName: "images",
-      schema: UploadSchema,
-      maxFiles: MAX_GALLERY_FILES,
-      async onSuccess({ value, formData }) {
-        // before anything is stored, so no upload is stranded
-        requireFound(await getGuestAlbumForEvent(eventId));
-
-        const files = formData
-          .getAll("images")
-          .filter(
-            (entry): entry is File => entry instanceof File && entry.size > 0,
-          );
-
-        const fileSchema = imageFileSchema();
-        const errors = files.flatMap((file) => {
-          const result = fileSchema.safeParse(file);
-          return result.success
-            ? []
-            : result.error.issues.map((issue) => issue.message);
-        });
-        if (files.length === 0) errors.push("Choose at least one image");
-        if (errors.length > 0) {
-          const failed: SubmissionResult = {
-            status: "error",
-            error: { images: [...new Set(errors)] },
-          };
-          return failed;
-        }
-
-        const results = await storeImages(files, "guest-album");
-        const stored = results.flatMap((result, index) =>
-          result.status === "fulfilled"
-            ? [
-                {
-                  contentType: files[index].type,
-                  caption: value.caption || null,
-                  ...result.value,
-                },
-              ]
-            : [],
-        );
-
-        try {
-          await addGuestAlbumPhotos(eventId, stored);
-        } catch (error) {
-          await destroyImages(stored.map((image) => image.storageKey));
-          throw error;
-        }
-
-        const unstored = files
-          .filter((_, index) => results[index].status === "rejected")
-          .map((file) => file.name);
-        if (unstored.length > 0) {
-          const partial: SubmissionResult = {
-            status: "error",
-            error: {
-              images: [
-                `Uploaded ${stored.length} of ${files.length} photos — ${albumList.format(unstored)} failed. Try those again.`,
-              ],
-            },
-          };
-          return partial;
-        }
-
-        return redirect(path);
-      },
-    });
-  }
 
   const formData = await request.formData();
   const intent = formData.get("intent");
@@ -291,7 +200,7 @@ export default function AdminGuestPhotosPage({
   loaderData,
   actionData,
 }: Route.ComponentProps) {
-  const { event, album, guestUrl, maxFiles, passwordMinLength } = loaderData;
+  const { event, album, guestUrl, passwordMinLength } = loaderData;
 
   return (
     <div className="animate-page-in flex flex-col gap-10">
@@ -312,12 +221,7 @@ export default function AdminGuestPhotosPage({
             passwordMinLength={passwordMinLength}
             passwordErrors={errorsFor(actionData, "password")}
           />
-          <UploadPhotos
-            eventTitle={event.title}
-            photoCount={album.photos.length}
-            maxFiles={maxFiles}
-            imageErrors={errorsFor(actionData, "images")}
-          />
+          <UploadPhotos eventId={event.id} eventTitle={event.title} />
           <AlbumPhotos album={album} eventTitle={event.title} />
         </>
       ) : (
@@ -485,24 +389,96 @@ function AlbumStatus({
   );
 }
 
+/** Photos sent per request: well under the proxy's limit once shrunk. */
+const UPLOAD_BATCH_SIZE = 4;
+
+type UploadProgress =
+  | { stage: "idle" }
+  | { stage: "shrinking"; done: number; total: number }
+  | { stage: "uploading"; done: number; total: number };
+
+/**
+ * Any number of photos, straight off a phone or camera: each is shrunk in
+ * the browser (shrinkPhoto), then sent a few at a time to the upload route,
+ * and the album reloads once they're all in.
+ */
 function UploadPhotos({
+  eventId,
   eventTitle,
-  photoCount,
-  maxFiles,
-  imageErrors,
 }: {
+  eventId: string;
   eventTitle: string;
-  photoCount: number;
-  maxFiles: number;
-  imageErrors: string[] | undefined;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
-  const count = useRef(photoCount);
+  const revalidator = useRevalidator();
+  const [progress, setProgress] = useState<UploadProgress>({ stage: "idle" });
+  const [errors, setErrors] = useState<string[]>([]);
+  const busy = progress.stage !== "idle";
 
-  useEffect(() => {
-    if (photoCount > count.current) formRef.current?.reset();
-    count.current = photoCount;
-  }, [photoCount]);
+  async function upload(form: HTMLFormElement) {
+    const data = new FormData(form);
+    const files = data
+      .getAll("images")
+      .filter(
+        (entry): entry is File => entry instanceof File && entry.size > 0,
+      );
+    const caption = data.get("caption");
+    if (files.length === 0) {
+      setErrors(["Choose at least one photo"]);
+      return;
+    }
+
+    const problems: string[] = [];
+    const ready: File[] = [];
+    setErrors([]);
+
+    for (const [index, file] of files.entries()) {
+      setProgress({ stage: "shrinking", done: index, total: files.length });
+      try {
+        ready.push(await shrinkPhoto(file));
+      } catch {
+        problems.push(
+          `${file.name}: this browser can't read it as a photo (try a JPEG)`,
+        );
+      }
+    }
+
+    let stored = 0;
+    for (let start = 0; start < ready.length; start += UPLOAD_BATCH_SIZE) {
+      setProgress({ stage: "uploading", done: start, total: ready.length });
+      const batch = ready.slice(start, start + UPLOAD_BATCH_SIZE);
+      const body = new FormData();
+      if (typeof caption === "string") body.set("caption", caption);
+      for (const file of batch) body.append("images", file);
+
+      try {
+        const response = await fetch(`/admin/events/${eventId}/photos/upload`, {
+          method: "POST",
+          body,
+        });
+        if (!response.ok && response.status !== 400) {
+          throw new Error(`status ${response.status}`);
+        }
+        const result = (await response.json()) as GuestAlbumUploadResult;
+        stored += result.stored;
+        problems.push(...result.errors);
+      } catch {
+        problems.push(
+          `${batch.map((file) => file.name).join(", ")}: the upload failed, try ${batch.length === 1 ? "it" : "them"} again`,
+        );
+      }
+    }
+
+    setProgress({ stage: "idle" });
+    setErrors(problems);
+    if (stored > 0) {
+      formRef.current?.reset();
+      toast.success(
+        `Uploaded ${stored} of ${files.length} ${files.length === 1 ? "photo" : "photos"}`,
+      );
+      await revalidator.revalidate();
+    }
+  }
 
   return (
     <section className="flex flex-col gap-4">
@@ -515,14 +491,14 @@ function UploadPhotos({
       </div>
 
       <Card className="p-4">
-        <Form
+        <form
           ref={formRef}
-          method="POST"
-          encType="multipart/form-data"
-          replace
           className="flex flex-col gap-4"
+          onSubmit={(submitEvent) => {
+            submitEvent.preventDefault();
+            if (!busy) void upload(submitEvent.currentTarget);
+          }}
         >
-          <input type="hidden" name="intent" value="upload" />
           <Field
             labelProps={{ children: "Photos" }}
             inputProps={{
@@ -530,24 +506,34 @@ function UploadPhotos({
               type: "file",
               multiple: true,
               tabIndex: 0,
-              accept: VALID_IMAGE_TYPES.join(","),
+              accept: "image/*",
+              disabled: busy,
               className: cn(
                 fileFieldClassName,
-                imageErrors?.length && "border-destructive-light/50",
+                errors.length > 0 && "border-destructive-light/50",
               ),
             }}
-            description={`or drop them here — up to ${maxFiles} at a time`}
-            errors={imageErrors}
+            description="or drop them here — as many as you like. Big photos are made smaller (2560 px on the long side) before they're sent."
+            errors={errors.length > 0 ? errors : undefined}
           />
           <Field
             labelProps={{ children: "Caption (optional)" }}
-            inputProps={{ name: "caption", type: "text" }}
+            inputProps={{ name: "caption", type: "text", disabled: busy }}
             description="Applies to every photo in this upload."
           />
-          <Button type="submit" className="self-start">
-            Upload photos
-          </Button>
-        </Form>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button type="submit" disabled={busy}>
+              {busy ? "Uploading…" : "Upload photos"}
+            </Button>
+            {progress.stage !== "idle" ? (
+              <p className="text-muted-foreground text-sm" aria-live="polite">
+                {progress.stage === "shrinking"
+                  ? `Preparing photo ${progress.done + 1} of ${progress.total}…`
+                  : `Sending photos ${progress.done + 1}–${Math.min(progress.done + UPLOAD_BATCH_SIZE, progress.total)} of ${progress.total}…`}
+              </p>
+            ) : null}
+          </div>
+        </form>
       </Card>
     </section>
   );
