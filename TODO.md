@@ -20,3 +20,5 @@ delete a task once it is done.
   - [ ] Add professional photos on the events/catering landing page
   - [ ] Include the storytelling workshop with Maria & Luana (check with them
         on branding)
+- [ ] Menu design. (added 2026-12-18 by Dan)
+- [ ] Business flyers to bring in more business. (added 2026-12-18 by Dan)
