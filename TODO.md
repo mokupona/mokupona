@@ -11,3 +11,12 @@ delete a task once it is done.
 ## Bharat
 
 - [ ] Set up automated backups for the mokupona DB. (added 2026-12-04 by Baji)
+- [ ] Make an event website for catering and events. (added 2026-12-18 by Dan)
+  - [ ] Examples menu
+  - [ ] Storytelling
+  - [ ] Fill out the About Us page more
+  - [ ] General pricing
+  - [ ] Review the Tastelab website ("Caterings & Events — Tastelab" page)
+  - [ ] Add professional photos on the events/catering landing page
+  - [ ] Include the storytelling workshop with Maria & Luana (check with them
+        on branding)
