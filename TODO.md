@@ -22,3 +22,14 @@ delete a task once it is done.
         on branding)
 - [ ] Menu design. (added 2026-12-18 by Dan)
 - [ ] Business flyers to bring in more business. (added 2026-12-18 by Dan)
+- [ ] Ask Allianz what our liability policy covers for the pre-Davos catering
+      event on 16 January 2027 (Generalagentur Zürich-City, 058 357 25 25).
+      Get the answers in writing before the event. (added 2026-12-22 by Baji)
+  - [ ] Is catering for another Verein covered? We are insured as a social
+        club and catering isn't declared.
+  - [ ] Is food poisoning covered, or does the "spread of diseases"
+        exclusion apply?
+  - [ ] Are borrowed equipment and venue appliances, such as a stove,
+        covered by the add-on for items in our care?
+  - [ ] Ask for the full conditions: the 09.2021 liability conditions and
+        the extra terms for Vereine (ZB Vereine 09.2021).
