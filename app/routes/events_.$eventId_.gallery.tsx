@@ -3,12 +3,7 @@ import { redirect } from "react-router";
 import type { Route } from "./+types/events_.$eventId_.gallery";
 
 import { RouteErrorContent } from "~/components/route-error-content";
-import {
-  BackLink,
-  Eyebrow,
-  PageContainer,
-  pageTitleClassName,
-} from "~/components/section";
+import { BackLink, PageContainer, PageHeader } from "~/components/section";
 import { formatEventDateLine } from "~/features/events/date-format";
 import { isPastEvent } from "~/features/events/event-status";
 import { listGalleryImagesForEvent } from "~/features/gallery/gallery.server";
@@ -67,23 +62,26 @@ export default function EventGalleryPage({ loaderData }: Route.ComponentProps) {
   const date = new Date(event.date);
 
   return (
-    <PageContainer className="grow pt-14 pb-32 md:pt-20">
-      <BackLink to="/gallery">{t("gallery.album.back")}</BackLink>
-
-      <div className="mb-14 flex flex-col gap-4 md:mb-20">
-        <Eyebrow variant="tracked" tone="primary">
+    <main className="grow pb-20 md:pb-28">
+      <PageHeader
+        tone="teal"
+        glyphs={["moku", "sitelen", "pona"]}
+        eyebrow={
           <time dateTime={date.toISOString()} suppressHydrationWarning>
             {formatEventDateLine(date, "long")}
           </time>
-        </Eyebrow>
-        <h1 className={pageTitleClassName}>{event.title}</h1>
-        <p className="text-muted-foreground max-w-2xl text-base font-light md:text-lg">
-          {event.description}
-        </p>
-      </div>
+        }
+        title={event.title}
+        intro={<span className="line-clamp-4">{event.description}</span>}
+      />
 
-      <MosaicGallery images={images} variant="section" />
-    </PageContainer>
+      <PageContainer as="div" className="pt-6 md:pt-8">
+        <BackLink to="/gallery" className="mb-4">
+          {t("gallery.album.back")}
+        </BackLink>
+        <MosaicGallery images={images} variant="section" />
+      </PageContainer>
+    </main>
   );
 }
 

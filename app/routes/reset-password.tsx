@@ -150,7 +150,7 @@ export default function ResetPassword({
       }}
     >
       <div className="mt-1 flex flex-col gap-2">
-        <h1 className="text-3xl leading-tight font-light tracking-tight">
+        <h1 className="text-3xl leading-tight tracking-tight">
           {t("auth.reset.title")}
         </h1>
         {loaderData.email ? (

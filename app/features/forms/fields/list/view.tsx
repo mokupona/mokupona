@@ -53,7 +53,7 @@ export function ListField({
                 className="bg-background flex flex-col gap-3 rounded-lg border p-4"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground text-xs font-semibold tracking-widest">
+                  <span className="text-muted-foreground text-xs font-semibold">
                     {t("signup.list.item", { label, number: index + 1 })}
                   </span>
                   <button

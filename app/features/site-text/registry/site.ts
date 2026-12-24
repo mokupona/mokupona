@@ -114,6 +114,10 @@ export const siteTexts = defineTexts("site", {
     label: "Photo in the slider (read out)",
     default: "slide",
   },
+  "a11y.loading": {
+    label: "While a page loads (read out)",
+    default: "Loading",
+  },
   "a11y.closeDialog": {
     label: "Close button of pop-ups (read out)",
     default: "Close",

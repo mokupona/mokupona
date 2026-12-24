@@ -46,7 +46,7 @@ function renderInline(nodes: DocumentInline[]): ReactNode[] {
 function Block({ block }: { block: DocumentBlock }) {
   if (block.kind === "paragraph") {
     return (
-      <p className="text-foreground/80 text-base font-light">
+      <p className="text-foreground/80 text-base">
         {renderInline(block.content)}
       </p>
     );
@@ -57,8 +57,8 @@ function Block({ block }: { block: DocumentBlock }) {
     <ListTag
       className={
         block.ordered
-          ? "text-foreground/80 list-decimal space-y-1 pl-5 text-base font-light"
-          : "text-foreground/80 list-disc space-y-1 pl-5 text-base font-light"
+          ? "text-foreground/80 list-decimal space-y-1 pl-5 text-base"
+          : "text-foreground/80 list-disc space-y-1 pl-5 text-base"
       }
     >
       {block.items.map((item, index) => (
@@ -80,7 +80,7 @@ export function TextDocument({ source }: { source: string }) {
       {sections.map((section, sectionIndex) => (
         <section key={sectionIndex} className="flex flex-col gap-6">
           {section.title ? (
-            <h2 className="text-2xl leading-tight font-light tracking-tight md:text-3xl">
+            <h2 className="text-2xl leading-tight tracking-tight md:text-3xl">
               {section.title}
             </h2>
           ) : null}
@@ -89,9 +89,7 @@ export function TextDocument({ source }: { source: string }) {
           ))}
           {section.subsections.map((subsection, index) => (
             <div key={index} className="flex flex-col gap-3">
-              <h3 className="text-xl font-light tracking-tight">
-                {subsection.title}
-              </h3>
+              <h3 className="text-xl tracking-tight">{subsection.title}</h3>
               {subsection.blocks.map((block, blockIndex) => (
                 <Block key={blockIndex} block={block} />
               ))}

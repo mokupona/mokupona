@@ -383,13 +383,13 @@ export default function EventPage({
   // there's no form
   const showsSidebar = !signupsOver && (signupFields || event.signupsClosed);
   const gridClasses = cn(
-    "grid items-start gap-8",
+    "grid items-start gap-8 lg:gap-12",
     !signupsOver && "lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]",
   );
 
   return (
-    <PageContainer className="grow pt-7 pb-20">
-      <BackLink to="/events" className="mb-6">
+    <PageContainer className="grow pt-6 pb-20 md:pt-8">
+      <BackLink to="/events" className="mb-4">
         {t("events.detail.back")}
       </BackLink>
 
@@ -397,17 +397,13 @@ export default function EventPage({
         <EventStory event={event} />
 
         {showsSidebar ? (
-          // no fill — a single rule separates the sidebar from the story,
-          // stacking above it on mobile and beside it from lg up
+          // the reservation card: raised, because it stays beside the story
+          // while that scrolls (under the header, which stays too)
           <aside
             id="sign-up"
-            className="border-t pt-8 lg:sticky lg:top-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8"
+            className="bg-card rounded-page scroll-mt-24 p-5 shadow-sm md:p-8 lg:sticky lg:top-24"
           >
-            {/* one halo behind the facts and the whole form, so the glyphs
-                don't show between the fields or through the open inputs. It
-                sits on a wrapper: the halo positions its element relative,
-                which would undo the aside's sticky. */}
-            <div data-halo className="flex flex-col gap-4">
+            <div className="flex flex-col gap-5">
               <EventFactList
                 event={event}
                 seatsLeft={seatsLeft}
@@ -418,7 +414,9 @@ export default function EventPage({
 
               {signupFields ? (
                 <>
-                  <h2 className="text-xl font-light">{t("signup.heading")}</h2>
+                  <h2 className="text-3xl tracking-tight">
+                    {t("signup.heading")}
+                  </h2>
 
                   <SignupForm
                     key={JSON.stringify(signupFields)}
@@ -431,10 +429,10 @@ export default function EventPage({
                 </>
               ) : (
                 <>
-                  <h2 className="text-xl font-light">
+                  <h2 className="text-3xl tracking-tight">
                     {t("signup.closed.heading")}
                   </h2>
-                  <p className="text-foreground/80 text-sm leading-normal font-light whitespace-pre-line">
+                  <p className="text-foreground/80 text-base whitespace-pre-line">
                     {t("signup.closed.body")}
                   </p>
                 </>
@@ -504,7 +502,7 @@ function SignupForm({
         onSubmitCapture={() =>
           trackStat({ kind: "signup_submit", path: pathname })
         }
-        className="flex flex-col gap-3"
+        className="flex flex-col gap-4"
       >
         <button type="submit" hidden />
 
@@ -562,11 +560,11 @@ function SignupForm({
           </p>
         ) : null}
 
-        <Button type="submit" size="lg" className="w-full">
+        <Button type="submit" size="lg" variant="paper" className="mt-1 w-full">
           {willWait ? t("signup.submitWaitlist") : t("signup.submit")}
         </Button>
 
-        <p className="text-muted-foreground text-center text-xs leading-normal">
+        <p className="text-muted-foreground text-center text-sm">
           {fullyBooked ? t("signup.footnoteFull") : t("signup.footnote")}
         </p>
       </Form>

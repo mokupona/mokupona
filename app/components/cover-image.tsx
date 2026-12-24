@@ -36,7 +36,7 @@ export function CoverImage({
       role={alt === "" ? undefined : "img"}
       aria-label={alt === "" ? undefined : alt}
       className={cn(
-        "bg-primary/10 flex aspect-3/2 items-center justify-center",
+        "bg-blush flex aspect-3/2 items-center justify-center",
         className,
       )}
     >

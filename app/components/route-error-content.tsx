@@ -1,6 +1,7 @@
 import { isRouteErrorResponse } from "react-router";
 
 import { useText } from "~/features/site-text/site-text-context";
+import { Glyph } from "~/features/sitelen/sprite";
 
 export function RouteErrorContent({ error }: { error: unknown }) {
   const t = useText();
@@ -25,9 +26,15 @@ export function RouteErrorContent({ error }: { error: unknown }) {
   }
 
   return (
-    <div className="mx-auto mt-16 flex flex-col items-center gap-2 pt-4">
-      <h1 className="font-semibold">{heading}</h1>
-      {message != null ? <p>{message}</p> : null}
+    <div className="mx-auto flex max-w-xl grow flex-col items-center justify-center gap-3 px-5 py-20 text-center">
+      {/* nasa: strange, silly, not quite right */}
+      <Glyph word="nasa" className="size-32 md:size-40" />
+      <h1 className="text-4xl leading-[1.05] tracking-tight md:text-5xl">
+        {heading}
+      </h1>
+      {message != null ? (
+        <p className="text-muted-foreground text-lg">{message}</p>
+      ) : null}
     </div>
   );
 }

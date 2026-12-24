@@ -419,7 +419,7 @@ function InviteSignup({
         body: brandBody,
       }}
     >
-      <h1 className="mt-1 text-3xl leading-tight font-light tracking-tight">
+      <h1 className="mt-1 text-3xl leading-tight tracking-tight">
         {t("invite.acceptTitle")}
       </h1>
 

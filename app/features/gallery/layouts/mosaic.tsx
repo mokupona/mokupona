@@ -140,9 +140,7 @@ function MosaicTile({
               : "focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-hidden",
           )}
         >
-          {image.caption ? (
-            <span className="font-light">{image.caption}</span>
-          ) : null}
+          {image.caption ? <span>{image.caption}</span> : null}
           {event ? <EventLabel event={event} /> : null}
         </figcaption>
       ) : null}
@@ -229,7 +227,7 @@ export function MosaicGallery({
         <Eyebrow variant="tracked" tone="label">
           {t("gallery.wall.emptyLabel")}
         </Eyebrow>
-        <p className="text-muted-foreground max-w-xs text-sm font-light">
+        <p className="text-muted-foreground max-w-xs text-sm">
           {t("gallery.wall.emptyBody")}
         </p>
       </div>

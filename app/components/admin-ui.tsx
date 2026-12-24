@@ -97,10 +97,10 @@ export function SeatProgress({
     total > 0 ? Math.min(100, Math.round((taken / total) * 100)) : 0;
 
   return (
-    <div className="bg-foreground/10 h-2 flex-1 overflow-hidden">
+    <div className="bg-foreground/10 h-2 flex-1 overflow-hidden rounded-full">
       <div
         className={cn(
-          "h-full transition-[width] duration-500",
+          "ease-standard h-full rounded-full transition-[width] duration-900",
           muted ? "bg-foreground/40" : "bg-primary",
         )}
         style={{ width: `${percent}%` }}
@@ -110,8 +110,9 @@ export function SeatProgress({
 }
 
 const AVATAR_TINTS = [
-  "text-accent-light bg-primary/10",
-  "text-foreground/80 bg-foreground/10",
+  "bg-sage text-ink-strong",
+  "bg-blush text-ink-strong",
+  "bg-teal/50 text-ink-strong",
 ];
 
 function avatarInitials(name: string) {
@@ -134,7 +135,7 @@ export function InitialsAvatar({
     <span
       aria-hidden
       className={cn(
-        "flex size-10 shrink-0 items-center justify-center text-sm font-semibold",
+        "flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold",
         AVATAR_TINTS[seed % AVATAR_TINTS.length],
         className,
       )}
@@ -157,10 +158,10 @@ export function AdminEmptyState({
 }) {
   return (
     <Card className="flex flex-col items-center gap-3 border-dashed px-6 py-14 text-center">
-      <div className="bg-primary/10 text-primary mb-1 flex size-14 items-center justify-center">
+      <div className="bg-blush text-primary mb-1 flex size-14 items-center justify-center rounded-full">
         {icon}
       </div>
-      <p className="text-lg font-semibold">{title}</p>
+      <p className="font-heading text-xl font-semibold">{title}</p>
       <p className="text-muted-foreground max-w-xs text-sm">{description}</p>
       {action ? <div className="mt-1">{action}</div> : null}
     </Card>

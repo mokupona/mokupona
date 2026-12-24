@@ -14,9 +14,8 @@ import { ErrorList, Field, TextareaField } from "~/components/forms";
 import { PersonGrid } from "~/components/person-card";
 import { RouteErrorContent } from "~/components/route-error-content";
 import {
-  Eyebrow,
   PageContainer,
-  pageTitleClassName,
+  PageHeader,
   SecondaryCTA,
   SectionDivider,
 } from "~/components/section";
@@ -137,18 +136,16 @@ export default function AboutPage({ loaderData }: Route.ComponentProps) {
   const volunteersBody = t("about.volunteers.body");
 
   return (
-    <main className="grow pt-14 pb-32 md:pt-20">
-      <PageContainer as="div">
-        <div className="flex flex-col gap-4">
-          <Eyebrow variant="tracked" tone="primary">
-            {t("about.eyebrow")}
-          </Eyebrow>
-          <h1 className={pageTitleClassName}>{t("about.title")}</h1>
-          <p className="text-muted-foreground max-w-2xl text-base font-light whitespace-pre-line md:text-lg">
-            {t("about.intro")}
-          </p>
-        </div>
-      </PageContainer>
+    <main className="grow">
+      <PageHeader
+        tone="sage"
+        glyphs={["jan", "pona", "seli"]}
+        eyebrow={t("about.eyebrow")}
+        title={t("about.title")}
+        intro={t("about.intro")}
+      />
+
+      <div aria-hidden className="h-4 md:h-8" />
 
       <StorySection
         eyebrow={t("about.story.eyebrow")}
@@ -160,6 +157,8 @@ export default function AboutPage({ loaderData }: Route.ComponentProps) {
       <FeatureSection
         eyebrow={t("about.why.eyebrow")}
         headline={t("about.why.headline")}
+        tone="ink"
+        glyphs={["toki", "uta", "olin"]}
       >
         <Paragraphs text={t("about.why.body")} />
       </FeatureSection>
@@ -201,32 +200,32 @@ export default function AboutPage({ loaderData }: Route.ComponentProps) {
       </StorySection>
 
       <PageContainer as="section" className="pt-8 md:pt-12">
-        <SectionDivider className="mb-8">
+        <SectionDivider className="mb-4">
           {t("about.team.heading")}
         </SectionDivider>
 
-        <p className="text-muted-foreground mb-14 max-w-2xl text-base font-light whitespace-pre-line md:text-lg">
+        <p className="text-muted-foreground mb-14 max-w-2xl text-lg whitespace-pre-line">
           {t("about.team.body")}
         </p>
 
-        <h2 className="mb-6 text-xl font-light tracking-tight md:text-2xl">
+        <h2 className="mb-6 text-2xl tracking-tight md:text-3xl">
           {t("about.hallOfFame")}
         </h2>
         {boardMembers.length > 0 ? (
           <PersonGrid people={boardMembers} />
         ) : (
-          <p className="text-muted-foreground max-w-md text-base font-light whitespace-pre-line md:text-lg">
+          <p className="text-muted-foreground max-w-md text-lg whitespace-pre-line">
             {t("about.hallEmpty")}
           </p>
         )}
 
         {volunteers.length > 0 ? (
           <div className="mt-16">
-            <h2 className="mb-3 text-xl font-light tracking-tight md:text-2xl">
+            <h2 className="mb-3 text-2xl tracking-tight md:text-3xl">
               {t("about.volunteers.heading")}
             </h2>
             {volunteersBody ? (
-              <p className="text-muted-foreground mb-8 max-w-2xl text-base font-light whitespace-pre-line md:text-lg">
+              <p className="text-muted-foreground mb-8 max-w-2xl text-lg whitespace-pre-line">
                 {volunteersBody}
               </p>
             ) : null}
@@ -238,10 +237,16 @@ export default function AboutPage({ loaderData }: Route.ComponentProps) {
       <FeatureSection
         eyebrow={t("about.join.eyebrow")}
         headline={t("about.join.headline")}
-        className="pb-0 md:pb-0"
+        tone="teal"
+        glyphs={["open", "tawa", "kulupu"]}
       >
         <p className="whitespace-pre-line">{t("about.join.body")}</p>
-        <Button size="lg" className="w-fit" onClick={openSignup}>
+        <Button
+          variant="paper"
+          size="lg"
+          className="w-fit"
+          onClick={openSignup}
+        >
           {t("about.join.button")}
         </Button>
       </FeatureSection>
@@ -276,7 +281,7 @@ function VolunteerSignupDialog({
         {isSent(fetcher.data) ? (
           <>
             <DialogTitle>{t("about.signup.sentTitle")}</DialogTitle>
-            <DialogDescription className="text-base font-light whitespace-pre-line">
+            <DialogDescription className="text-base whitespace-pre-line">
               {t("about.signup.sentBody")}
             </DialogDescription>
             <Button className="w-fit" onClick={() => onOpenChange(false)}>

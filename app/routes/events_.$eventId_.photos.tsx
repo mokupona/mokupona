@@ -5,11 +5,7 @@ import type { Route } from "./+types/events_.$eventId_.photos";
 
 import { Field } from "~/components/forms";
 import { RouteErrorContent } from "~/components/route-error-content";
-import {
-  Eyebrow,
-  PageContainer,
-  pageTitleClassName,
-} from "~/components/section";
+import { PageContainer, PageHeader } from "~/components/section";
 import { Button } from "~/components/ui/button";
 import { optionalUserContext } from "~/features/auth/middleware.server";
 import { ADMIN_ROLE_NAMES } from "~/features/auth/roles";
@@ -131,51 +127,53 @@ export default function GuestAlbumPage({
   const date = new Date(event.date);
 
   return (
-    <PageContainer className="grow pt-14 pb-32 md:pt-20">
-      <div className="mb-14 flex flex-col gap-4 md:mb-20">
-        <Eyebrow variant="tracked" tone="primary">
-          {t("gallery.private.eyebrow")}{" "}
-          <time dateTime={date.toISOString()} suppressHydrationWarning>
-            {formatEventDateLine(date, "long")}
-          </time>
-        </Eyebrow>
-        <h1 className={pageTitleClassName}>{event.title}</h1>
-        {state === "open" ? (
-          <p className="text-muted-foreground max-w-2xl text-base font-light md:text-lg">
-            {t("gallery.private.intro")}
+    <main className="flex grow flex-col">
+      <PageHeader
+        tone="teal"
+        glyphs={["jan", "sitelen", "pona"]}
+        eyebrow={
+          <>
+            {t("gallery.private.eyebrow")}{" "}
+            <time dateTime={date.toISOString()} suppressHydrationWarning>
+              {formatEventDateLine(date, "long")}
+            </time>
+          </>
+        }
+        title={event.title}
+        intro={state === "open" ? t("gallery.private.intro") : null}
+      />
+
+      <PageContainer as="div" className="pt-10 pb-24 md:pt-14 md:pb-32">
+        {isStaff ? (
+          <p className="bg-card text-muted-foreground mb-10 max-w-2xl rounded-lg p-4 text-sm">
+            {t("gallery.private.staffPreview")}
           </p>
         ) : null}
-      </div>
 
-      {isStaff ? (
-        <p className="bg-card text-muted-foreground mb-10 max-w-2xl rounded-lg p-4 text-sm">
-          {t("gallery.private.staffPreview")}
-        </p>
-      ) : null}
-
-      {state === "closed" ? (
-        <Notice
-          title={t("gallery.private.notReadyTitle")}
-          body={t("gallery.private.notReadyBody")}
-        />
-      ) : state === "locked" ? (
-        <UnlockForm error={actionData?.error ?? null} />
-      ) : images.length === 0 ? (
-        <p className="text-muted-foreground text-sm font-light">
-          {t("gallery.private.empty")}
-        </p>
-      ) : (
-        <MosaicGallery images={images} showFullSize />
-      )}
-    </PageContainer>
+        {state === "closed" ? (
+          <Notice
+            title={t("gallery.private.notReadyTitle")}
+            body={t("gallery.private.notReadyBody")}
+          />
+        ) : state === "locked" ? (
+          <UnlockForm error={actionData?.error ?? null} />
+        ) : images.length === 0 ? (
+          <p className="text-muted-foreground text-sm">
+            {t("gallery.private.empty")}
+          </p>
+        ) : (
+          <MosaicGallery images={images} showFullSize />
+        )}
+      </PageContainer>
+    </main>
   );
 }
 
 function Notice({ title, body }: { title: string; body: string }) {
   return (
     <div className="flex max-w-md flex-col gap-2">
-      <h2 className="text-xl font-light">{title}</h2>
-      <p className="text-muted-foreground text-sm font-light">{body}</p>
+      <h2 className="text-xl">{title}</h2>
+      <p className="text-muted-foreground text-sm">{body}</p>
     </div>
   );
 }
@@ -201,11 +199,11 @@ function UnlockForm({
   return (
     <div className="flex max-w-md flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h2 className="flex items-center gap-2 text-xl font-light">
+        <h2 className="flex items-center gap-2 text-xl">
           <LockIcon aria-hidden className="size-5" />
           {t("gallery.private.lockedTitle")}
         </h2>
-        <p className="text-muted-foreground text-sm font-light">
+        <p className="text-muted-foreground text-sm">
           {t("gallery.private.lockedBody")}
         </p>
       </div>

@@ -72,7 +72,7 @@ describe("OptimizedImage blur-up", () => {
     restore();
   });
 
-  it("falls back to a neutral surface when no placeholder is stored", () => {
+  it("shimmers while loading when no placeholder is stored", () => {
     const restore = stubImageComplete(false);
     const { container } = renderImage({ blurDataUrl: null });
 
@@ -82,7 +82,7 @@ describe("OptimizedImage blur-up", () => {
     expect(
       container.querySelector(".backdrop-blur-2xl"),
     ).not.toBeInTheDocument();
-    expect(container.querySelector(".bg-primary\\/10")).toBeInTheDocument();
+    expect(container.querySelector(".shimmer")).toBeInTheDocument();
 
     restore();
   });
@@ -162,7 +162,9 @@ describe("OptimizedImage blur-up", () => {
     );
 
     expect(container.querySelector("img")).not.toBeInTheDocument();
-    expect(container.querySelector(".bg-primary\\/10")).toBeInTheDocument();
+    expect(container.querySelector(".bg-blush")).toBeInTheDocument();
+    // nothing is on its way, so nothing may look like it is loading
+    expect(container.querySelector(".shimmer")).not.toBeInTheDocument();
     restore();
   });
 

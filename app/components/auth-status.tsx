@@ -22,7 +22,7 @@ export function AuthStatus({
       <div
         aria-hidden
         className={cn(
-          "flex size-16 items-center justify-center",
+          "flex size-16 items-center justify-center rounded-full",
           tone === "positive"
             ? "bg-primary/10 text-primary"
             : "bg-foreground/5 text-muted-foreground",
@@ -30,10 +30,8 @@ export function AuthStatus({
       >
         {icon}
       </div>
-      <h1 className="text-3xl leading-tight font-light tracking-tight">
-        {heading}
-      </h1>
-      <p className="text-foreground/80 font-light">{body}</p>
+      <h1 className="text-3xl leading-tight tracking-tight">{heading}</h1>
+      <p className="text-foreground/80">{body}</p>
       {children}
     </div>
   );

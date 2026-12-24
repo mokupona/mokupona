@@ -36,7 +36,7 @@ export function HeroBlockView({ blockData, ...rest }: HeroBlockViewProps) {
           </Eyebrow>
         ) : null}
 
-        <h1 className="text-4xl leading-tight font-light tracking-tight text-balance md:text-5xl">
+        <h1 className="text-4xl leading-tight tracking-tight text-balance md:text-5xl">
           {headline}
           {headlineAccent ? (
             <>
@@ -47,7 +47,7 @@ export function HeroBlockView({ blockData, ...rest }: HeroBlockViewProps) {
         </h1>
 
         {description ? (
-          <p className="text-foreground/80 max-w-md text-base font-light md:text-lg">
+          <p className="text-foreground/80 max-w-md text-base md:text-lg">
             {description}
           </p>
         ) : null}

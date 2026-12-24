@@ -1,16 +1,19 @@
 @import "tailwindcss" source(".");
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./theme/moku-pona.css";
 
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Palette — "blush paper, plum ink".
+ * Tokens. The design system is Astryx (https://github.com/facebook/astryx):
+ * app/theme/moku-pona.ts is the site's theme, compiled to the --ax-* custom
+ * properties in moku-pona.css by `npm run theme:build`. Change colours, corner
+ * radii, shadows, fonts and motion there. This block maps those tokens onto
+ * the names the Tailwind utilities use, plus the club's raw paper colours.
  *
- * Only the ink carries text. Teal and sage fail contrast as text on the paper
- * (2.34:1 and 1.69:1), so they are fills, bands and decoration only, never
- * a text colour on the page ground. Ratios noted per token are against the
- * surface the token actually sits on; keep them if you retune.
+ * Teal and sage fail contrast as text on paper, so they are fills, bands and
+ * decoration only, with --ink-strong on top.
  */
 :root {
   /* The purples are the original blue-violet palette turned ~40° toward red,
@@ -18,59 +21,93 @@
    * angle (see the art-warm utility) so drawn marks keep matching the tokens.
    * Change one, change the other. */
   --art-hue-shift: 40deg;
-  /* A near-white with a faint blush cast, taken from the ink's hue so the
-   * page and the artwork read as one family. Replaced the cream #F7FAE7
-   * (itself lightened from the source #F1F7D4), which read beige.
-   * White cards sit only 1.07:1 off this ground, so they read by their
-   * border rather than their fill — lighten further and they stop reading
-   * as cards at all. */
-  --paper: rgb(250 246 248); /* #FAF6F8 */
-  --ink: rgb(97 68 102); /* #614466 — 7.76:1 on paper, 8.31:1 on white */
-  --ink-strong: rgb(61 42 64); /* #3D2A40 — label on teal, 5.22:1 */
+  --paper: var(--ax-color-background-body);
+  --ink: var(--ax-color-text-secondary);
+  --ink-strong: var(
+    --ax-color-text-primary
+  ); /* 6.9:1 on sage, 5.22:1 on teal */
   /* sampled from the hand-drawn wordmark (after the hue shift) so drawn
-   * marks match the artwork rather than approximating it — 11.24:1 on paper.
-   * Pre-shift it was #380888. */
-  --crayon: rgb(104 5 86); /* #680556 */
-  --teal: rgb(110 173 188); /* #6EADBC — fill / large display only */
-  /* the teal darkened until it can carry small text on paper (5.96:1) —
-   * the plain teal manages only 2.34:1 */
-  --teal-deep: rgb(53 102 113); /* #356671 */
-  --sage: rgb(159 203 173); /* #9FCBAD — band fill, ink on top 4.60:1 */
+   * marks match the artwork rather than approximating it */
+  --crayon: var(--ax-color-accent);
+  --teal: rgb(110 173 188); /* #6EADBC — fill only */
+  --teal-deep: var(--ax-color-success); /* the teal that can carry text */
+  --sage: var(--ax-color-success-muted);
+  --blush: var(--ax-color-accent-muted);
+
+  /* what the paper glyphs are drawn with, see SitelenProvider */
+  --smp-rim: rgb(246 240 252);
+  --smp-shadow: rgb(43 18 56 / 0.2);
 
   --background: var(--paper);
-  --foreground: var(--ink);
-  --card: rgb(255 255 255); /* crisp paper card, ink 9.09:1 */
-  --card-foreground: var(--ink);
-  --popover: rgb(255 255 255);
-  --popover-foreground: var(--ink);
+  --foreground: var(--ink-strong);
+  --card: var(--ax-color-background-card);
+  --card-foreground: var(--ink-strong);
+  --popover: var(--ax-color-background-popover);
+  --popover-foreground: var(--ink-strong);
 
-  /* the main CTA is solid ink — paper-coloured label reads 7.76:1 */
-  --primary: var(--ink);
-  --primary-foreground: var(--paper);
+  --primary: var(--ax-color-accent);
+  --primary-foreground: var(--ax-color-on-accent);
 
   --secondary: var(--sage);
-  --secondary-foreground: var(--ink);
+  --secondary-foreground: var(--ink-strong);
 
-  --muted: rgb(97 68 102 / 0.07);
-  /* 0.8 is the floor for AA body text on paper (4.88:1); 0.65 fails at 3.39:1 */
-  --muted-foreground: rgb(97 68 102 / 0.8);
+  --muted: var(--ax-color-background-muted);
+  --muted-foreground: var(--ink);
 
   --accent: var(--teal);
   --accent-foreground: var(--ink-strong);
+  --accent-text: var(--teal-deep);
 
-  --destructive: rgb(167 29 49);
+  --destructive: var(--ax-color-error);
   --destructive-foreground: rgb(255 255 255);
-  --destructive-light: oklch(45% 0.17 20);
+  --destructive-light: var(--ax-color-text-error);
 
-  /* carries card edges now that fill alone barely separates them from paper */
-  --border: rgb(97 68 102 / 0.28);
-  --input: rgb(97 68 102 / 0.55); /* form outlines need the weight */
-  --ring: var(--teal);
-  /* square by design — corners are cut, not rounded, across the whole site */
-  --radius: 0rem;
+  --border: var(--ax-color-border);
+  --input: var(--ax-color-border-control); /* form outlines need the weight */
+  --ring: var(--teal-deep);
 }
 
-@theme {
+/* A plum surface: everything inside flips to paper on ink, so components
+ * dropped into it need no variants of their own. */
+@utility tone-ink {
+  --background: var(--ax-color-text-primary);
+  --foreground: var(--paper);
+  --muted-foreground: rgb(250 246 248 / 0.78);
+  --primary: var(--sage);
+  --primary-foreground: var(--ax-color-text-primary);
+  --accent-text: var(--sage);
+  --border: rgb(250 246 248 / 0.2);
+  --input: rgb(250 246 248 / 0.5);
+  --ring: var(--sage);
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/* Coloured paper bands. On these the softer ink would lose contrast, so
+ * supporting text uses the strong one. */
+@utility tone-sage {
+  --muted-foreground: var(--ink-strong);
+  --accent-text: var(--ink-strong);
+  --border: rgb(61 42 64 / 0.22);
+  --ring: var(--ink-strong);
+  background-color: var(--sage);
+}
+
+@utility tone-teal {
+  --muted-foreground: var(--ink-strong);
+  --accent-text: var(--ink-strong);
+  --border: rgb(61 42 64 / 0.25);
+  --ring: var(--ink-strong);
+  background-color: color-mix(in oklab, var(--teal) 72%, white);
+}
+
+@utility tone-blush {
+  --border: rgb(97 68 102 / 0.2);
+  background-color: var(--blush);
+}
+
+/* `inline`, so a tone-* surface can re-point a token for what's inside it */
+@theme inline {
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -107,19 +144,31 @@
   --color-teal: var(--teal);
   --color-teal-deep: var(--teal-deep);
   --color-sage: var(--sage);
+  --color-blush: var(--blush);
 
-  /* every accent-light call site is text, so it points at the readable teal */
-  --color-accent-light: var(--teal-deep);
+  /* every accent-light call site is text, so it points at a readable teal */
+  --color-accent-light: var(--accent-text);
 
-  /* all three collapse to the same square; the calc() steps the shadcn scale
-   * normally uses would go negative once --radius is 0 */
-  --radius-lg: var(--radius);
-  --radius-md: var(--radius);
-  --radius-sm: var(--radius);
+  /* Astryx's radius roles: inner (checkboxes, chips in a control), element
+   * (buttons, fields), container (cards, dialogs), page (bands) */
+  --radius-sm: var(--ax-radius-inner);
+  --radius-md: var(--ax-radius-element);
+  --radius-lg: var(--ax-radius-container);
+  --radius-page: var(--ax-radius-page);
 
-  --font-sans:
-    "Open Sans", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
-    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  /* low: raised but in the page; med: floats over content; high: over all */
+  --shadow-sm: var(--ax-shadow-low);
+  --shadow-md: var(--ax-shadow-med);
+  --shadow-lg: var(--ax-shadow-high);
+
+  --ease-entrance: var(--ax-ease-entrance);
+  --ease-standard: var(--ax-ease-standard);
+
+  --font-sans: var(--ax-font-family-body);
+  --font-heading: var(--ax-font-family-heading);
+
+  /* Tailwind's `transition-*` default: quick, for hovers and presses */
+  --default-transition-duration: 200ms;
 }
 
 @utility container {
@@ -133,63 +182,12 @@
   }
 }
 
-/* On a light ground a glow reads as a wash of colour rather than light, so
- * these are teal tints rather than the old accent-coloured bloom. */
-@utility glow-primary {
-  background-image: radial-gradient(
-    circle,
-    rgb(110 173 188 / 0.28),
-    transparent 70%
-  );
-}
-
-@utility glow-primary-strong {
-  background-image: radial-gradient(
-    circle,
-    rgb(110 173 188 / 0.42),
-    transparent 70%
-  );
-}
-
 /* The drawn artwork (wordmark, logo, handwritten headings, sitelen glyphs) is
  * raster art in the original blue-violet. Rather than redraw it, it is turned
  * toward red by the same angle the palette was, so drawn marks keep matching
  * --crayon. Retune both together. */
 @utility art-warm {
   filter: hue-rotate(var(--art-hue-shift));
-}
-
-/* A soft patch of frosted paper behind text that sits over decoration (the
- * landing page's glyph backdrop). Feathered on every side so it reads as the
- * glyphs fading out around the words, not as a panel. */
-@utility text-halo {
-  position: relative;
-  isolation: isolate;
-  &::before {
-    content: "";
-    position: absolute;
-    inset: -1rem -1.75rem;
-    z-index: -1;
-    pointer-events: none;
-    background: color-mix(in oklab, var(--paper) 88%, transparent);
-    backdrop-filter: blur(8px);
-    mask-image:
-      linear-gradient(
-        to right,
-        transparent,
-        #000 1.75rem,
-        #000 calc(100% - 1.75rem),
-        transparent
-      ),
-      linear-gradient(
-        to bottom,
-        transparent,
-        #000 1rem,
-        #000 calc(100% - 1rem),
-        transparent
-      );
-    mask-composite: intersect;
-  }
 }
 
 /* Torn-paper surface for the public CTAs, cut from the same paper as the
@@ -248,8 +246,51 @@
   }
 }
 
+/*
+ * Loading and arrival. Deliberately slow, on Astryx's medium and slow
+ * durations; everything a person triggers (hover, press) stays quick.
+ */
 @utility animate-page-in {
-  animation: page-in 300ms ease-out;
+  animation: page-in calc(var(--ax-duration-medium) * 1.3)
+    var(--ax-ease-standard) both;
+}
+
+/* the drawn wordmark writes itself, left to right */
+@utility animate-write-in {
+  animation: write-in 2200ms cubic-bezier(0.45, 0.05, 0.4, 1) 250ms both;
+}
+
+/* a crayon stroke (HandDrawnRule with `draw`) pulled across after it */
+@utility animate-stroke-in {
+  stroke-dasharray: 1;
+  animation: stroke-in 1200ms cubic-bezier(0.45, 0.05, 0.4, 1) both;
+}
+
+@utility animate-menu-in {
+  animation: fade-in var(--ax-duration-medium) ease-out both;
+}
+
+@utility animate-fade-in {
+  animation: fade-in var(--ax-duration-slow) ease-out both;
+}
+
+/* a picture on its way: a slow sheen across blush paper */
+@utility shimmer {
+  background: linear-gradient(
+      100deg,
+      transparent 30%,
+      rgb(255 255 255 / 0.65) 50%,
+      transparent 70%
+    )
+    0 0 / 250% 100% var(--blush);
+  animation: shimmer 2800ms ease-in-out infinite;
+}
+
+/* the page loader: glyphs pop up one after the other, rest, and leave.
+ * --i is the glyph's place in the row. */
+@utility animate-glyph-loop {
+  animation: glyph-loop 3600ms calc(var(--i, 0) * 420ms) ease-in-out infinite
+    both;
 }
 
 @utility scrollbar-hidden {
@@ -271,6 +312,65 @@
 
 @utility animate-glyph-burst {
   animation: glyph-burst 380ms ease-out both;
+}
+
+@keyframes write-in {
+  from {
+    clip-path: inset(-10% 100% -10% 0);
+  }
+  to {
+    clip-path: inset(-10% -2% -10% 0);
+  }
+}
+
+@keyframes stroke-in {
+  from {
+    stroke-dashoffset: 1;
+    /* the round cap would show as a dot while the stroke waits */
+    opacity: 0;
+  }
+  2% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 130% 0;
+  }
+  to {
+    background-position: -30% 0;
+  }
+}
+
+@keyframes glyph-loop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-18deg);
+  }
+  14% {
+    opacity: 1;
+    transform: scale(1.1) rotate(5deg);
+  }
+  22%,
+  66% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  82%,
+  100% {
+    opacity: 0;
+    transform: scale(0.6) rotate(12deg);
+  }
 }
 
 @keyframes glyph-in {
@@ -317,7 +417,7 @@
 @keyframes page-in {
   from {
     opacity: 0;
-    transform: translateY(0.5rem);
+    transform: translateY(1rem);
   }
   to {
     opacity: 1;
@@ -339,99 +439,115 @@
 }
 
 @layer base {
-  @font-face {
-    font-family: "Open Sans";
-    font-style: normal;
-    font-display: swap;
-    font-weight: 300;
-    src: url(/fonts/opensans-light-webfont.woff2) format("woff2");
+  /* what an in-page link lands on clears the sticky header */
+  html {
+    scroll-padding-top: 6rem;
   }
-
-  @font-face {
-    font-family: "Open Sans";
-    font-style: italic;
-    font-display: swap;
-    font-weight: 300;
-    src: url(/fonts/opensans-lightitalic-webfont.woff2) format("woff2");
-  }
-
-  @font-face {
-    font-family: "Open Sans";
-    font-style: normal;
-    font-display: swap;
-    font-weight: 400;
-    src: url(/fonts/opensans-regular-webfont.woff2) format("woff2");
-  }
-
-  @font-face {
-    font-family: "Open Sans";
-    font-style: italic;
-    font-display: swap;
-    font-weight: 400;
-    src: url(/fonts/opensans-italic-webfont.woff2) format("woff2");
-  }
-
-  @font-face {
-    font-family: "Open Sans";
-    font-style: normal;
-    font-display: swap;
-    font-weight: 500;
-    src: url(/fonts/opensans-semibold-webfont.woff2) format("woff2");
-  }
-
-  @font-face {
-    font-family: "Open Sans";
-    font-style: italic;
-    font-display: swap;
-    font-weight: 500;
-    src: url(/fonts/opensans-semibolditalic-webfont.woff2) format("woff2");
-  }
-
-  @font-face {
-    font-family: "Open Sans";
-    font-style: normal;
-    font-display: swap;
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--ax-font-family-heading);
     font-weight: 600;
-    src: url(/fonts/opensans-semibold-webfont.woff2) format("woff2");
+    text-wrap: balance;
   }
+}
 
-  @font-face {
-    font-family: "Open Sans";
-    font-style: italic;
-    font-display: swap;
-    font-weight: 600;
-    src: url(/fonts/opensans-semibolditalic-webfont.woff2) format("woff2");
+/* Reduced motion, Astryx's rule: nothing travels, scales or loops; a change
+ * is a short cross-fade in its final place. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    scroll-behavior: auto !important;
+    transition-property:
+      opacity, color, background-color, border-color !important;
+    transition-duration: 200ms !important;
   }
+  .animate-page-in,
+  .animate-write-in,
+  .animate-stroke-in,
+  .animate-fade-in,
+  .animate-menu-in,
+  .animate-glyph-in {
+    animation: fade-in 200ms linear both;
+  }
+  .animate-glyph-loop,
+  .shimmer {
+    animation: none;
+  }
+}
 
+@layer base {
   @font-face {
-    font-family: "Open Sans";
+    font-family: "Figtree";
     font-style: normal;
     font-display: swap;
-    font-weight: 700;
-    src: url(/fonts/opensans-bold-webfont.woff2) format("woff2");
+    font-weight: 300 900;
+    src: url(/fonts/figtree-latin-ext-wght-normal.woff2) format("woff2");
+    unicode-range:
+      U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+      U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+      U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
   }
 
   @font-face {
-    font-family: "Open Sans";
-    font-style: italic;
-    font-display: swap;
-    font-weight: 700;
-    src: url(/fonts/opensans-bolditalic-webfont.woff2) format("woff2");
-  }
-
-  @font-face {
-    font-family: "Open Sans";
+    font-family: "Figtree";
     font-style: normal;
     font-display: swap;
-    font-weight: 800;
-    src: url(/fonts/opensans-extrabold-webfont.woff2) format("woff2");
+    font-weight: 300 900;
+    src: url(/fonts/figtree-latin-wght-normal.woff2) format("woff2");
+    unicode-range:
+      U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+      U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+      U+2212, U+2215, U+FEFF, U+FFFD;
   }
 
   @font-face {
-    font-family: "Open Sans";
+    font-family: "Figtree";
     font-style: italic;
     font-display: swap;
-    font-weight: 800;
-    src: url(/fonts/opensans-extrabolditalic-webfont.woff2) format("woff2");
+    font-weight: 300 900;
+    src: url(/fonts/figtree-latin-ext-wght-italic.woff2) format("woff2");
+    unicode-range:
+      U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+      U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+      U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  }
+
+  @font-face {
+    font-family: "Figtree";
+    font-style: italic;
+    font-display: swap;
+    font-weight: 300 900;
+    src: url(/fonts/figtree-latin-wght-italic.woff2) format("woff2");
+    unicode-range:
+      U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+      U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+      U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+
+  @font-face {
+    font-family: "Gabarito";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 400 900;
+    src: url(/fonts/gabarito-latin-ext-wght-normal.woff2) format("woff2");
+    unicode-range:
+      U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+      U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+      U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  }
+
+  @font-face {
+    font-family: "Gabarito";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 400 900;
+    src: url(/fonts/gabarito-latin-wght-normal.woff2) format("woff2");
+    unicode-range:
+      U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+      U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+      U+2212, U+2215, U+FEFF, U+FFFD;
   }
 }

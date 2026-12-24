@@ -5,10 +5,10 @@ import { useNavigate } from "react-router";
 import rowsData from "./rows.json";
 import { rowOffset, wallRows } from "./scroll-offset";
 import { shuffledRows } from "./shuffle";
+import { useSitelenReady } from "./sprite";
 
 import { cn } from "~/lib/utils";
 
-const SPRITE_URL = "/sitelen/sprite.svg";
 /**
  * px the glyph wall drifts up the screen per px of page scroll — less than 1,
  * so it moves with the page but lags behind it (parallax).
@@ -32,9 +32,6 @@ const ROW_STAGGER = 173;
 const COPIES = 3;
 /** smallest row pitch (mobile glyph + gap), used to work out how many rows fill the screen */
 const MIN_ROW_PITCH = 72 + ROW_GAP;
-/** the light paper patterns the sprite's symbols cycle through */
-const LIGHT_PATTERNS = 4;
-const TEXTURE_UNITS = 64;
 /** clicking one of these glyphs opens the arcade easter egg */
 const EASTER_EGG_WORDS = new Set(["moku", "pona"]);
 export const EASTER_EGG_PATH = "/musi";
@@ -98,8 +95,7 @@ function isOverPageContent(x: number, y: number) {
  * glyphs rest faint; the one under the pointer pops up and comes to full
  * strength — but not while the pointer is on the page's own text, buttons
  * or pictures (see QUIET). That's a mouse-only touch: on phones the glyphs just sit there.
- * On the full (landing page) wall, moku and pona are doors: a click or tap
- * on either (where the page itself has nothing clickable) opens /musi.
+ * moku and pona are doors: a click or tap on either (where the page itself has nothing clickable) opens /musi.
  *
  * The layer never takes pointer events (the page above it stays fully
  * clickable), so the glyph under the pointer is found by hit-testing the
@@ -108,23 +104,14 @@ function isOverPageContent(x: number, y: number) {
  * The glyph shapes arrive as one sprite after hydration — they are
  * decoration, so the layer fades in once they're ready.
  */
-export function SitelenBackdrop({
-  className,
-  faint = false,
-}: {
-  className?: string;
-  /** rest at half strength, for pages full of content */
-  faint?: boolean;
-}) {
-  const sprite = useSprite(SPRITE_URL);
+export function SitelenBackdrop({ className }: { className?: string }) {
+  const spriteReady = useSitelenReady();
   const rowCount = useRowCount();
   const rows = useShuffledRows(rowCount);
   const rowRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const ready = sprite !== null && rowCount > 0 && rows.length >= rowCount;
+  const ready = spriteReady && rowCount > 0 && rows.length >= rowCount;
   useScrollLinkedRows(rowRefs, ready, rowCount);
-  // the /musi doors only on the full wall (the landing page): on pages full
-  // of forms a click on blank space mustn't navigate away
-  usePointerPop(rowRefs, ready, !faint);
+  usePointerPop(rowRefs, ready);
 
   return (
     <div
@@ -135,26 +122,14 @@ export function SitelenBackdrop({
       )}
       style={
         {
-          "--smp-rim": "rgb(246 240 252)",
           // how strongly the glyphs show at rest (hovered ones go to full)
-          "--glyph-rest": faint ? 0.1 : 0.2,
-          "--smp-shadow": "rgb(43 18 56 / 0.2)",
+          "--glyph-rest": 0.3,
         } as React.CSSProperties
       }
     >
-      <PaperPatterns />
-      {sprite ? (
-        // Kept in the DOM but out of sight: patterns and symbols inside a
-        // display:none subtree don't render in every browser.
-        <div
-          className="absolute size-0 overflow-hidden"
-          dangerouslySetInnerHTML={{ __html: sprite }}
-        />
-      ) : null}
-
       <div
         className={cn(
-          "transition-opacity duration-700",
+          "transition-opacity delay-700 duration-1500",
           ready ? "opacity-100" : "opacity-0",
         )}
       >
@@ -206,59 +181,6 @@ function Glyph({ word, index }: { word: string; index: number }) {
       </svg>
     </span>
   );
-}
-
-/**
- * The paper textures, defined once for the whole page. The sprite's symbols
- * fill with url(#smp-paper-l0..3) and url(#smp-paper-d); the light pattern
- * comes in a few offsets so neighbouring glyphs don't show the same patch.
- */
-export function PaperPatterns() {
-  const t = TEXTURE_UNITS;
-  return (
-    <svg className="absolute size-0" aria-hidden="true">
-      <defs>
-        {Array.from({ length: LIGHT_PATTERNS }, (_, i) => (
-          <pattern
-            key={i}
-            id={`smp-paper-l${i}`}
-            patternUnits="userSpaceOnUse"
-            width={t}
-            height={t}
-            patternTransform={`translate(${(i * 23) % t} ${(i * 41) % t}) rotate(${i * 90})`}
-          >
-            <image href="/sitelen/paper-light.jpg" width={t} height={t} />
-          </pattern>
-        ))}
-        <pattern
-          id="smp-paper-d"
-          patternUnits="userSpaceOnUse"
-          width={t}
-          height={t}
-        >
-          <image href="/sitelen/paper-dark.jpg" width={t} height={t} />
-        </pattern>
-      </defs>
-    </svg>
-  );
-}
-
-export function useSprite(url: string) {
-  const [sprite, setSprite] = useState<string | null>(null);
-  useEffect(() => {
-    let live = true;
-    fetch(url)
-      .then((res) => (res.ok ? res.text() : null))
-      .then((text) => {
-        if (live && text) setSprite(text);
-      })
-      // decoration only: without the sprite the backdrop just stays empty
-      .catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [url]);
-  return sprite;
 }
 
 /** Enough rows to cover the viewport top to bottom plus a spare at each end. */
@@ -357,7 +279,6 @@ function useScrollLinkedRows(
 function usePointerPop(
   rowRefs: React.RefObject<(HTMLDivElement | null)[]>,
   ready: boolean,
-  doors: boolean,
 ) {
   const navigate = useNavigate();
   useEffect(() => {
@@ -386,7 +307,7 @@ function usePointerPop(
     };
 
     const isDoor = (glyph: HTMLElement | null) =>
-      doors && !!glyph && EASTER_EGG_WORDS.has(glyph.dataset.word ?? "");
+      !!glyph && EASTER_EGG_WORDS.has(glyph.dataset.word ?? "");
 
     const setActive = (glyph: HTMLElement | null) => {
       if (glyph === active) return;
@@ -448,7 +369,7 @@ function usePointerPop(
       if (frame) cancelAnimationFrame(frame);
       setActive(null);
     };
-  }, [ready, rowRefs, navigate, doors]);
+  }, [ready, rowRefs, navigate]);
 }
 
 function mod(n: number, m: number) {

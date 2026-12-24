@@ -28,8 +28,8 @@ export function TitleCardBlockView({
   return (
     <section
       className={cn(
-        // Sits just under the sticky nav, so subtract its height rather than
-        // using a bare 100svh, which would push the cue off-screen on mobile.
+        // Subtract the header's height rather than using a bare 100svh,
+        // which would push the cue off-screen on mobile.
         "flex min-h-[calc(100svh-4rem)] flex-col items-center justify-center px-5 py-16",
         className,
       )}
@@ -47,18 +47,23 @@ export function TitleCardBlockView({
             decoding="sync"
             // transparent ground (scripts/artwork/transparent.py), so the
             // glyph backdrop shows through around the letters
-            className="art-warm h-auto w-[min(80vw,34rem)]"
+            // it writes itself on arrival, then the underline follows
+            className="art-warm animate-write-in h-auto w-[min(86vw,46rem)]"
           />
         ) : (
-          <h1 className="text-center text-6xl leading-none font-light tracking-tight sm:text-7xl md:text-8xl">
+          <h1 className="text-center text-6xl leading-none tracking-tight sm:text-7xl md:text-8xl">
             {title}
           </h1>
         )}
 
-        <HandDrawnRule className="text-crayon/45 w-[min(70vw,26rem)]" />
+        <HandDrawnRule
+          draw
+          delay={2100}
+          className="text-crayon h-4 w-[min(70vw,34rem)]"
+        />
 
         {tagline ? (
-          <p className="text-muted-foreground max-w-md text-center text-sm font-light tracking-wide md:text-base">
+          <p className="text-muted-foreground max-w-md text-center text-sm md:text-base">
             {tagline}
           </p>
         ) : null}
@@ -102,14 +107,14 @@ function ScrollCue({ href }: { href: string }) {
     <a
       ref={ref}
       href={href}
-      className="text-muted-foreground hover:text-foreground focus-visible:ring-ring mt-20 flex flex-col items-center gap-2 rounded-md px-3 py-2 text-xs tracking-[0.2em] uppercase transition-colors focus-visible:ring-2 focus-visible:outline-hidden md:mt-28"
+      className="bg-card text-primary focus-visible:outline-ring mt-20 flex flex-col items-center gap-1 rounded-full px-5 pt-3 pb-4 text-sm font-semibold shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 md:mt-24"
     >
       <span>{t("landing.titleCard.scroll")}</span>
       <svg
         viewBox="0 0 24 30"
         fill="none"
         aria-hidden="true"
-        className="h-6 w-5 motion-safe:animate-bounce"
+        className="h-6 w-5 motion-safe:animate-[bounce_2.4s_infinite]"
       >
         <path
           d="M12 3c-.6 7 .8 14-.4 22"

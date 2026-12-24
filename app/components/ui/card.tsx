@@ -15,8 +15,8 @@ const Card = ({
   <Component
     ref={ref}
     className={cn(
-      "bg-card text-card-foreground border",
-      interactive && "hover:border-primary/35 transition-colors",
+      "bg-card text-card-foreground rounded-lg border",
+      interactive && "hover:border-input transition-colors",
       className,
     )}
     {...props}
@@ -47,7 +47,7 @@ const CardTitle = ({
   <div
     ref={ref}
     className={cn(
-      "text-base leading-none font-semibold tracking-tight",
+      "font-heading text-lg leading-none font-semibold tracking-tight",
       className,
     )}
     {...props}

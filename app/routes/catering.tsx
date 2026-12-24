@@ -5,7 +5,7 @@ import { RouteErrorContent } from "~/components/route-error-content";
 import {
   Eyebrow,
   PageContainer,
-  pageTitleClassName,
+  PageHeader,
   SectionDivider,
 } from "~/components/section";
 import {
@@ -18,12 +18,17 @@ import { listGalleryImages } from "~/features/gallery/gallery.server";
 import { textFromMatches } from "~/features/site-text/meta";
 import { useText } from "~/features/site-text/site-text-context";
 import type { Text } from "~/features/site-text/text";
+import { Glyph } from "~/features/sitelen/sprite";
 import { cn } from "~/lib/utils";
 
 const CONTACT_EMAIL = "contact@mokupona.ch";
 
 /** One wide photo and a row of three under it. */
 const PHOTO_COUNT = 4;
+
+/** apéro, tavolata, table service: a drink, a crowd, a plate */
+const FORMAT_GLYPHS = ["telo", "kulupu", "pan"] as const;
+const FORMAT_TONES = ["tone-sage", "tone-teal", "tone-blush"] as const;
 
 export async function loader() {
   const images = await listGalleryImages();
@@ -115,41 +120,43 @@ export default function CateringPage({ loaderData }: Route.ComponentProps) {
   const pricingNote = t("catering.pricing.note");
 
   return (
-    <main className="grow pt-14 pb-32 md:pt-20">
-      <PageContainer as="div">
-        <div className="flex flex-col gap-4">
-          <Eyebrow>{t("catering.eyebrow")}</Eyebrow>
-          <h1 className={pageTitleClassName}>{t("catering.title")}</h1>
-          <p className="text-muted-foreground max-w-2xl text-base font-light whitespace-pre-line md:text-lg">
-            {t("catering.intro")}
-          </p>
-          <ContactButton className="mt-2" />
-        </div>
-      </PageContainer>
+    <main className="grow">
+      <PageHeader
+        tone="blush"
+        glyphs={["poki", "moku", "toki"]}
+        eyebrow={t("catering.eyebrow")}
+        title={t("catering.title")}
+        intro={t("catering.intro")}
+      >
+        <ContactButton className="mt-3" />
+      </PageHeader>
 
       {mainPhoto ? (
-        <PageContainer as="section" className="pt-14 md:pt-20">
+        <PageContainer as="section" className="pt-8 md:pt-12">
           <h2 className="sr-only">{t("catering.photos.heading")}</h2>
           <div className="flex flex-col gap-3 md:gap-4">
-            <OptimizedImage
-              image={mainPhoto.image}
-              alt={mainPhoto.alt}
-              width={1600}
-              height={900}
-              sizes="(min-width: 1024px) 944px, 100vw"
-            />
+            <div className="paper-photo">
+              <OptimizedImage
+                image={mainPhoto.image}
+                alt={mainPhoto.alt}
+                width={1600}
+                height={900}
+                sizes="(min-width: 1024px) 944px, 100vw"
+              />
+            </div>
             {otherPhotos.length > 0 ? (
               <div className="grid grid-cols-3 gap-3 md:gap-4">
                 {otherPhotos.map((photo) => (
-                  <OptimizedImage
-                    key={photo.id}
-                    image={photo.image}
-                    alt={photo.alt}
-                    width={640}
-                    height={640}
-                    sizes="(min-width: 1024px) 304px, 33vw"
-                    loading="lazy"
-                  />
+                  <div key={photo.id} className="paper-photo">
+                    <OptimizedImage
+                      image={photo.image}
+                      alt={photo.alt}
+                      width={640}
+                      height={640}
+                      sizes="(min-width: 1024px) 304px, 33vw"
+                      loading="lazy"
+                    />
+                  </div>
                 ))}
               </div>
             ) : null}
@@ -168,13 +175,23 @@ export default function CateringPage({ loaderData }: Route.ComponentProps) {
         <SectionDivider className="mb-8">
           {t("catering.formats.heading")}
         </SectionDivider>
-        <ul className="grid gap-8 md:grid-cols-3 md:gap-10">
+        <ul className="grid gap-4 md:grid-cols-3 md:gap-5">
           {getFormats(t).map((format, index) => (
-            <li key={index} className="flex flex-col gap-2">
-              <h3 className="text-xl font-light tracking-tight md:text-2xl">
+            <li
+              key={index}
+              className={cn(
+                "flex flex-col gap-2 rounded-lg p-6 md:p-7",
+                FORMAT_TONES[index],
+              )}
+            >
+              <Glyph
+                word={FORMAT_GLYPHS[index]}
+                className="-ml-2 size-20 md:size-24"
+              />
+              <h3 className="text-2xl tracking-tight md:text-3xl">
                 {format.title}
               </h3>
-              <p className="text-muted-foreground font-light whitespace-pre-line">
+              <p className="text-muted-foreground whitespace-pre-line">
                 {format.body}
               </p>
             </li>
@@ -187,16 +204,16 @@ export default function CateringPage({ loaderData }: Route.ComponentProps) {
         headline={t("catering.menu.headline")}
       >
         <p className="whitespace-pre-line">{t("catering.menu.body")}</p>
-        <ol className="bg-card text-card-foreground mt-2 flex flex-col divide-y border px-5 md:px-8">
+        <ol className="bg-card text-card-foreground mt-2 flex flex-col divide-y rounded-lg border px-5 md:px-8">
           {getCourses(t).map((course, index) => (
             <li key={index} className="flex flex-col gap-1 py-5">
               <Eyebrow variant="kicker" tone="light">
                 {course.course}
               </Eyebrow>
-              <span className="text-foreground text-lg md:text-xl">
+              <span className="text-foreground font-heading text-xl leading-snug font-semibold md:text-2xl">
                 {course.dish}
               </span>
-              <span className="text-muted-foreground text-sm md:text-base">
+              <span className="text-muted-foreground text-base">
                 {course.story}
               </span>
             </li>
@@ -216,16 +233,18 @@ export default function CateringPage({ loaderData }: Route.ComponentProps) {
         headline={t("catering.pricing.headline")}
       >
         <Paragraphs text={t("catering.pricing.body")} />
-        <ul className="bg-card text-card-foreground flex flex-col divide-y border px-5 md:px-8">
-          {/* spans, not headings and paragraphs: those get a text halo from
-              the root layout, which would cover the line above on the card */}
+        <ul className="bg-card text-card-foreground flex flex-col divide-y rounded-lg border px-5 md:px-8">
           {getPrices(t).map((option, index) => (
             <li key={index} className="flex flex-col gap-1 py-5">
               <div className="text-foreground flex flex-wrap items-baseline justify-between gap-x-6">
-                <span className="text-lg md:text-xl">{option.title}</span>
-                <span className="font-semibold">{option.price}</span>
+                <span className="font-heading text-xl font-semibold md:text-2xl">
+                  {option.title}
+                </span>
+                <span className="text-primary text-lg font-semibold">
+                  {option.price}
+                </span>
               </div>
-              <span className="text-muted-foreground text-sm whitespace-pre-line md:text-base">
+              <span className="text-muted-foreground text-base whitespace-pre-line">
                 {option.body}
               </span>
             </li>
@@ -239,7 +258,8 @@ export default function CateringPage({ loaderData }: Route.ComponentProps) {
       <FeatureSection
         eyebrow={t("catering.contact.eyebrow")}
         headline={t("catering.contact.headline")}
-        className="pb-0 md:pb-0"
+        tone="sage"
+        glyphs={["toki", "pona", "olin"]}
       >
         <p className="whitespace-pre-line">
           {t("catering.contact.body", { email: CONTACT_EMAIL })}
@@ -257,7 +277,11 @@ function ContactButton({ className }: { className?: string }) {
   return (
     <a
       href={`mailto:${CONTACT_EMAIL}?subject=${subject}`}
-      className={cn(buttonVariants({ size: "lg" }), "w-fit", className)}
+      className={cn(
+        buttonVariants({ variant: "paper", size: "lg" }),
+        "w-fit",
+        className,
+      )}
     >
       {t("catering.contact.button")}
     </a>

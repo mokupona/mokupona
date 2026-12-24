@@ -356,15 +356,17 @@ function PendingInviteRow({ invite }: { invite: InviteRow }) {
   const { expired, text } = inviteMeta(invite);
 
   return (
-    <Card className="flex items-center gap-3 border-dashed p-4">
+    <Card className="flex flex-wrap items-center gap-3 border-dashed p-4">
       <span
         aria-hidden
-        className="bg-foreground/10 text-muted-foreground flex size-10 shrink-0 items-center justify-center"
+        className="bg-foreground/10 text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-full"
       >
         <MailIcon className="size-4" />
       </span>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-base font-semibold">{invite.email}</p>
+      <div className="min-w-0 flex-1 max-sm:basis-[calc(100%-3.25rem)]">
+        <p className="truncate text-base font-semibold max-sm:wrap-anywhere max-sm:whitespace-normal">
+          {invite.email}
+        </p>
         <p
           className={cn(
             "mt-1 text-sm",
@@ -374,7 +376,7 @@ function PendingInviteRow({ invite }: { invite: InviteRow }) {
           {text}
         </p>
       </div>
-      <div className="flex shrink-0 gap-2">
+      <div className="flex shrink-0 gap-2 max-sm:pl-13">
         <fetcher.Form method="post">
           <input type="hidden" name="intent" value="resend" />
           <input type="hidden" name="inviteId" value={invite.id} />
@@ -413,15 +415,17 @@ function UserCard({ user, seed }: { user: User; seed: number }) {
   const roleClassName = ROLE_CLASS_NAMES[role.name] ?? "text-muted-foreground";
 
   return (
-    <Card interactive className="flex items-center gap-3 p-4">
+    <Card interactive className="flex flex-wrap items-center gap-3 p-4">
       <InitialsAvatar name={email} seed={seed} />
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-base font-semibold">{email}</p>
+      <div className="min-w-0 flex-1 max-sm:basis-[calc(100%-3.25rem)]">
+        <p className="truncate text-base font-semibold max-sm:wrap-anywhere max-sm:whitespace-normal">
+          {email}
+        </p>
         <p className={cn("mt-1 text-sm", roleClassName)}>
           {roleLabel(role.name)}
         </p>
       </div>
-      <div className="flex shrink-0 gap-2">
+      <div className="flex shrink-0 gap-2 max-sm:pl-13">
         <Link
           to={`${id}/edit`}
           className={buttonVariants({ variant: "outline", size: "sm" })}

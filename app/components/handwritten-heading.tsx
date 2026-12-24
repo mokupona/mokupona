@@ -57,7 +57,7 @@ export function HandwrittenHeading({
       // the artwork's empty margins stretch with it the result reads as a
       // centred heading rather than a broken one.
       className={cn(
-        "art-warm h-9 w-auto self-start object-contain md:h-11",
+        "art-warm h-12 w-auto self-start object-contain md:h-16",
         className,
       )}
     />

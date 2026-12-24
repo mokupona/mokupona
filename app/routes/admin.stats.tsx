@@ -213,7 +213,7 @@ function EventsSection({ events }: { events: StatsReport["events"] }) {
                 <SignupFunnel event={event} />
 
                 <div className="flex flex-col gap-2">
-                  <h4 className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
+                  <h4 className="text-muted-foreground text-xs font-semibold">
                     Visitors came from
                   </h4>
                   {event.sources.length === 0 ? (

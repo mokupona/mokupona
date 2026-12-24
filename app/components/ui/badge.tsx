@@ -4,16 +4,16 @@ import React from "react";
 import { cn } from "~/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center border px-3 py-1 text-xs font-semibold tracking-wide",
+  "inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold",
   {
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground border-transparent",
-        secondary: "bg-card text-card-foreground",
-        info: "border-sky-300/35 bg-sky-300/10 text-sky-300",
+        secondary: "bg-muted text-foreground border-transparent",
+        info: "bg-teal/25 text-accent-light border-transparent",
       },
-      // kept as a no-op so existing `pill` call sites still read sensibly —
-      // the site is square throughout, so neither state rounds anything
+      // every badge is a pill now; kept as a no-op so `pill` call sites
+      // still read sensibly
       pill: {
         true: "",
         false: "",

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { LinksFunction } from "react-router";
 import {
   data,
@@ -12,13 +12,14 @@ import {
 
 import type { Route } from "./+types/root";
 import { Footer } from "./components/footer";
+import { PageLoader, usePageArrival } from "./components/page-loader";
 import { RouteErrorContent } from "./components/route-error-content";
 import { SiteNav } from "./components/site-nav";
 import { Toaster } from "./components/ui/sonner";
 import { SitelenBackdrop } from "./features/sitelen/sitelen-backdrop";
+import { SitelenProvider } from "./features/sitelen/sprite";
 import { StatsTracker } from "./features/stats/stats-tracker";
 import { useToast } from "./hooks/useToast";
-import { cn } from "./lib/utils";
 import { combineHeaders, getDomainUrl } from "./shared/http.server";
 import { getToast } from "./utils/toast.server";
 
@@ -34,6 +35,14 @@ import { statsTrackingFor } from "~/features/stats/stats.server";
 import stylesheet from "~/tailwind.css?url";
 
 export const links: LinksFunction = () => [
+  // the two faces on every first screen
+  ...["gabarito", "figtree"].map((font) => ({
+    rel: "preload" as const,
+    as: "font" as const,
+    type: "font/woff2",
+    href: `/fonts/${font}-latin-wght-normal.woff2`,
+    crossOrigin: "anonymous" as const,
+  })),
   { rel: "stylesheet", href: stylesheet },
   { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
   {
@@ -124,7 +133,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
         <Meta />
         <Links />
       </head>
-      <body className="dark h-full scheme-dark">
+      <body className="h-full scheme-light">
         <SiteTextProvider overrides={loaderData.siteText}>
           <Document toast={loaderData.toast} />
         </SiteTextProvider>
@@ -144,64 +153,48 @@ function Document({
 }) {
   useToast(toast);
 
+  const pageRef = useRef<HTMLDivElement>(null);
+  usePageArrival(pageRef);
+
   const handles = useMatches().map(
     (match) => (match.handle ?? {}) as RouteHandle,
   );
-  // the deepest route that says anything wins
-  const glyphs =
-    [...handles].reverse().find((handle) => handle.glyphs)?.glyphs ?? "faint";
-  const hideHeaderAtTop = handles.some((handle) => handle.hideHeaderAtTop);
-  // text sits over the glyph wallpaper, so it gets a halo of frosted paper
-  // unless there is no wallpaper or a route opts out (the admin area, whose
-  // text sits in cards)
-  const textHalo =
-    glyphs !== "none" && !handles.some((handle) => handle.textHalo === false);
+  const has = (flag: keyof RouteHandle) => handles.some((h) => h[flag]);
 
   return (
-    // The paper background lives here as well as on body. The glyph wallpaper
-    // is a fixed layer rendered first, and nav, content and footer are
-    // `relative` so they paint over it — no negative z-index, which iOS
-    // Safari renders unreliably.
-    <div
-      className={cn(
-        "bg-background isolate flex min-h-full flex-col",
-        textHalo && TEXT_HALO_SCOPE,
-      )}
-    >
-      {glyphs === "none" ? null : (
-        <SitelenBackdrop faint={glyphs === "faint"} />
-      )}
-      <SiteNav hideAtTop={hideHeaderAtTop} />
-      <div className="relative flex grow flex-col">
-        <Outlet />
+    // The paper background lives here as well as on body. The glyph wall is a
+    // fixed layer rendered first, and nav, content and footer are positioned
+    // so they paint over it — no negative z-index, which iOS Safari renders
+    // unreliably.
+    <SitelenProvider>
+      <div className="bg-background isolate flex min-h-full flex-col">
+        {has("glyphWall") ? <SitelenBackdrop /> : null}
+        <PageLoader />
+        <SiteNav
+          hideAtTop={has("hideHeaderAtTop")}
+          sticky={!has("adminChrome")}
+        />
+        <div ref={pageRef} className="relative flex grow flex-col">
+          <Outlet />
+        </div>
+        <Footer compact={has("adminChrome")} />
       </div>
-      <Footer />
-    </div>
+    </SitelenProvider>
   );
 }
 
 /** What a route module may put in its `handle` export for the root layout. */
 export type RouteHandle = {
-  /**
-   * The sitelen glyph wallpaper behind the page: "faint" (the default, for
-   * pages full of content), "full" (the landing page) or "none".
-   */
-  glyphs?: "full" | "faint" | "none";
+  /** the wall of paper glyphs behind the page (the landing page's opening) */
+  glyphWall?: boolean;
   /** start with no header and slide it in on scroll (see SiteNav) */
   hideHeaderAtTop?: boolean;
-  /** false turns off the text halo for this route and everything under it */
-  textHalo?: boolean;
+  /**
+   * for the admin area: the header scrolls away, leaving the top of the
+   * window to the admin menu, and the footer is a single line
+   */
+  adminChrome?: boolean;
 };
-
-/**
- * Gives every block of text a halo (see the text-halo utility in
- * tailwind.css): headings, paragraphs, labels and the like, plus anything
- * marked `data-halo`, which gets one halo for the whole block instead of one
- * per line inside it. Positioned and screen-reader-only elements are left
- * alone, since the halo makes its element `position: relative`.
- */
-const TEXT_HALO_SCOPE =
-  "[&_:is(h1,h2,h3,h4,h5,h6,p,blockquote,figcaption,dt,dd,label,[data-halo]):not(.sr-only,.absolute,.fixed,.sticky,[data-halo]_*)]:text-halo";
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   return <RouteErrorContent error={error} />;

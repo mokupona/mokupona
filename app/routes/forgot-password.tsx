@@ -113,7 +113,7 @@ export default function ForgotPassword({ actionData }: Route.ComponentProps) {
       }}
     >
       <div className="mt-1 flex flex-col gap-2">
-        <h1 className="text-3xl leading-tight font-light tracking-tight">
+        <h1 className="text-3xl leading-tight tracking-tight">
           {t("auth.forgot.title")}
         </h1>
         <p className="text-muted-foreground text-sm">

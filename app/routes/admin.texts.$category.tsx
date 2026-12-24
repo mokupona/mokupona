@@ -193,7 +193,7 @@ export default function AdminTextCategoryPage({
           />
         ))}
 
-        <div className="bg-background/90 sticky bottom-0 z-10 -mx-2 border-t px-4 py-3 backdrop-blur md:bottom-2 md:mx-0 md:border">
+        <div className="bg-card sticky bottom-2 z-10 rounded-lg px-4 py-3 shadow-md">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <p
               className={cn(
@@ -285,7 +285,7 @@ function TextField({
       </div>
 
       {defaultChanged ? (
-        <div className="border-primary/35 bg-primary/10 flex flex-col gap-1 border p-3 text-sm">
+        <div className="border-primary/35 bg-primary/10 flex flex-col gap-1 rounded-md border p-3 text-sm">
           <p className="font-semibold">
             The built-in text changed since this was edited
           </p>

@@ -2326,7 +2326,7 @@ function PaymentReminder({
 /** What a person wrote under dietary restrictions, marked so it stands out. */
 function RestrictionsNote({ restrictions }: { restrictions: string }) {
   return (
-    <span className="border-destructive-light/40 bg-destructive/5 text-destructive-light inline-flex max-w-72 items-start gap-1 border px-1.5 py-0.5 text-xs font-semibold whitespace-normal">
+    <span className="border-destructive-light/40 bg-destructive/5 text-destructive-light inline-flex max-w-72 items-start gap-1 rounded-sm border px-1.5 py-0.5 text-xs font-semibold whitespace-normal">
       <TriangleAlertIcon className="mt-px size-3.5 shrink-0" aria-hidden />
       <span className="break-words">
         <span className="sr-only">Dietary restrictions: </span>
@@ -2595,7 +2595,7 @@ function Stat({
 }) {
   return (
     <Card className="flex flex-col gap-1 p-4 md:p-5">
-      <span className="text-muted-foreground text-xs font-semibold tracking-widest uppercase">
+      <span className="text-muted-foreground text-xs font-semibold">
         {label}
       </span>
       <span
@@ -2636,7 +2636,7 @@ const CELL = "px-3 py-2 align-top";
 
 // the line under a party's last row: heavier than the dashed lines between
 // its people, so each signup reads as one block
-const PARTY_END = "border-b-3 border-foreground/45";
+const PARTY_END = "border-b-2 border-foreground/25";
 
 // where the filter sits above the lists, for the restrictions card to jump to
 const SIGNUP_LISTS_ID = "signup-lists";
@@ -3164,7 +3164,7 @@ function PriceShareForm({
           if (next !== "custom") event.currentTarget.form?.requestSubmit();
         }}
         className={cn(
-          "bg-background focus-visible:inset-ring-ring h-8 border px-1.5 text-xs focus-visible:inset-ring-2 focus-visible:outline-hidden",
+          "bg-background focus-visible:inset-ring-ring h-8 rounded-md border px-1.5 text-xs focus-visible:inset-ring-2 focus-visible:outline-hidden",
           picked !== "full" && "border-primary text-primary font-semibold",
         )}
       >
@@ -3348,7 +3348,7 @@ function MethodSelect({
       defaultValue={method}
       aria-label={label}
       onChange={(event) => event.currentTarget.form?.requestSubmit()}
-      className="bg-background focus-visible:inset-ring-ring h-8 border px-1.5 text-xs focus-visible:inset-ring-2 focus-visible:outline-hidden"
+      className="bg-background focus-visible:inset-ring-ring h-8 rounded-md border px-1.5 text-xs focus-visible:inset-ring-2 focus-visible:outline-hidden"
     >
       {PAYMENT_METHODS.map((option) => (
         <option key={option} value={option}>
@@ -3368,9 +3368,7 @@ function PartyDetails({ party, mail }: { party: Party; mail: MailSettings }) {
 
       {party.contact.length > 0 ? (
         <div className="flex flex-col gap-2">
-          <p className="text-muted-foreground text-xs font-semibold tracking-widest uppercase">
-            Signup
-          </p>
+          <p className="text-muted-foreground text-xs font-semibold">Signup</p>
           <AnswerList rows={party.contact} />
         </div>
       ) : null}
@@ -3414,7 +3412,7 @@ function GuestCard({
     : guest.rows;
 
   return (
-    <div className="bg-background border p-3">
+    <div className="bg-background rounded-md border p-3">
       <div className="flex items-baseline justify-between gap-3">
         <p className="font-semibold">
           {guest.name}
@@ -3955,9 +3953,7 @@ function PartyMails({ party, mail }: { party: Party; mail: MailSettings }) {
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-muted-foreground text-xs font-semibold tracking-widest uppercase">
-        Emails
-      </p>
+      <p className="text-muted-foreground text-xs font-semibold">Emails</p>
       {party.mails.length === 0 ? (
         <p className="text-muted-foreground text-sm">
           {party.mailsTracked
@@ -3986,7 +3982,7 @@ function PartyMails({ party, mail }: { party: Party; mail: MailSettings }) {
                   <summary className="cursor-pointer">
                     &ldquo;{sent.subject}&rdquo;
                   </summary>
-                  <p className="bg-background mt-1 border p-2 whitespace-pre-wrap">
+                  <p className="bg-background mt-1 rounded-md border p-2 whitespace-pre-wrap">
                     {sent.message}
                   </p>
                 </details>
@@ -4050,7 +4046,7 @@ function MessageForm({
     <fetcher.Form
       ref={formRef}
       method="post"
-      className="bg-background flex flex-col gap-3 border p-4"
+      className="bg-background flex flex-col gap-3 rounded-md border p-4"
     >
       <input type="hidden" name="intent" value="message" />
       <input type="hidden" name="submissionId" value={party.submissionId} />

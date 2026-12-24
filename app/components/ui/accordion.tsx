@@ -30,13 +30,13 @@ const AccordionTrigger = ({
     <AccordionPrimitive.Trigger
       ref={ref}
       className={cn(
-        "group flex flex-1 items-center justify-between py-5 text-left text-base font-semibold transition-colors",
+        "group font-heading flex flex-1 items-center justify-between py-5 text-left text-xl font-semibold transition-colors",
         className,
       )}
       {...props}
     >
       {children}
-      <ChevronDownIcon className="text-primary size-4 shrink-0 transition-transform duration-300 group-data-panel-open:rotate-180" />
+      <ChevronDownIcon className="text-primary size-5 shrink-0 transition-transform duration-500 group-data-panel-open:rotate-180" />
     </AccordionPrimitive.Trigger>
   </AccordionPrimitive.Header>
 );
@@ -51,7 +51,7 @@ const AccordionContent = ({
 }: AccordionPrimitive.Panel.Props) => (
   <AccordionPrimitive.Panel
     ref={ref}
-    className="h-[var(--accordion-panel-height)] overflow-hidden transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0"
+    className="ease-standard h-[var(--accordion-panel-height)] overflow-hidden transition-[height] duration-600 data-ending-style:h-0 data-starting-style:h-0"
     {...props}
   >
     <div className={cn("pb-4", className)}>{children}</div>

@@ -1,11 +1,7 @@
 import type { Route } from "./+types/gallery";
 
 import { RouteErrorContent } from "~/components/route-error-content";
-import {
-  Eyebrow,
-  PageContainer,
-  pageTitleClassName,
-} from "~/components/section";
+import { PageContainer, PageHeader } from "~/components/section";
 import { listGalleryImages } from "~/features/gallery/gallery.server";
 import { MosaicGallery } from "~/features/gallery/layouts/mosaic";
 import { textFromMatches } from "~/features/site-text/meta";
@@ -25,25 +21,25 @@ export default function GalleryPage({ loaderData }: Route.ComponentProps) {
   const t = useText();
 
   return (
-    <PageContainer className="grow pt-14 pb-32 md:pt-20">
-      <div className="mb-14 flex flex-col gap-4 md:mb-20">
-        <Eyebrow variant="tracked" tone="primary">
-          {t("gallery.eyebrow")}
-        </Eyebrow>
-        <h1 className={pageTitleClassName}>{t("gallery.title")}</h1>
-        <p className="text-muted-foreground max-w-2xl text-base font-light whitespace-pre-line md:text-lg">
-          {t("gallery.intro")}
-        </p>
-      </div>
+    <main className="grow pb-20 md:pb-28">
+      <PageHeader
+        tone="teal"
+        glyphs={["sitelen", "lukin", "suno"]}
+        eyebrow={t("gallery.eyebrow")}
+        title={t("gallery.title")}
+        intro={t("gallery.intro")}
+      />
 
-      {images.length > 0 ? (
-        <MosaicGallery images={images} variant="page" />
-      ) : (
-        <p className="text-muted-foreground max-w-md text-base font-light whitespace-pre-line md:text-lg">
-          {t("gallery.empty")}
-        </p>
-      )}
-    </PageContainer>
+      <PageContainer as="div" className="pt-10 md:pt-14">
+        {images.length > 0 ? (
+          <MosaicGallery images={images} variant="page" />
+        ) : (
+          <p className="text-muted-foreground max-w-md text-base whitespace-pre-line md:text-lg">
+            {t("gallery.empty")}
+          </p>
+        )}
+      </PageContainer>
+    </main>
   );
 }
 

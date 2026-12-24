@@ -2,15 +2,17 @@ import type { Route } from "./+types/events._index";
 
 import { HandDrawnRule } from "~/components/hand-drawn";
 import {
-  Eyebrow,
   PageContainer,
+  PageHeader,
   pageTitleClassName,
   SectionDivider,
 } from "~/components/section";
 import { buttonVariants } from "~/components/ui/button";
 import {
-  FeaturedEventCard,
   CompactEventCard,
+  DinnerPanel,
+  EventGrid,
+  FeaturedEventCard,
 } from "~/features/events/components/event-card";
 import {
   orderEventsByStatus,
@@ -46,52 +48,58 @@ export default function EventsIndexPage({ loaderData }: Route.ComponentProps) {
   const [nextDinner, ...laterDinners] = upcomingEvents;
 
   return (
-    <PageContainer className="grow pt-14 pb-32 md:pt-20">
-      <div className="mb-14 flex flex-col gap-4 md:mb-20">
-        <Eyebrow>{t("events.index.eyebrow")}</Eyebrow>
-        <h1 className={pageTitleClassName}>{t("events.index.title")}</h1>
-        <p className="text-foreground/80 max-w-2xl text-base font-light whitespace-pre-line md:text-lg">
-          {upcomingEvents.length > 0
+    <main className="grow pb-20 md:pb-28">
+      <PageHeader
+        tone="ink"
+        glyphs={["moku", "tomo", "kulupu"]}
+        eyebrow={t("events.index.eyebrow")}
+        title={t("events.index.title")}
+        intro={
+          upcomingEvents.length > 0
             ? t("events.index.introUpcoming")
-            : t("events.index.introEmpty")}
-        </p>
+            : t("events.index.introEmpty")
+        }
+      />
+
+      <div className="pt-3 md:pt-4">
+        <DinnerPanel>
+          {nextDinner ? (
+            <>
+              <SectionDivider className="mb-6" handwritten="nextDinner" />
+              <FeaturedEventCard event={nextDinner} />
+            </>
+          ) : (
+            <EmptyState />
+          )}
+        </DinnerPanel>
       </div>
 
-      {nextDinner ? (
-        <>
-          <SectionDivider className="mb-5" handwritten="nextDinner" />
-          <div className="mb-14 md:mb-20">
-            <FeaturedEventCard event={nextDinner} />
-          </div>
+      <PageContainer as="div">
+        {laterDinners.length > 0 ? (
+          <section className="pt-14 md:pt-20">
+            <SectionDivider className="mb-6">
+              {t("events.index.alsoComingUp")}
+            </SectionDivider>
+            <EventGrid>
+              {laterDinners.map((event) => (
+                <CompactEventCard key={event.id} event={event} />
+              ))}
+            </EventGrid>
+          </section>
+        ) : null}
 
-          {laterDinners.length > 0 ? (
-            <>
-              <SectionDivider className="mb-5">
-                {t("events.index.alsoComingUp")}
-              </SectionDivider>
-              <div className="mb-14 grid grid-cols-2 gap-3 md:mb-20 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
-                {laterDinners.map((event) => (
-                  <CompactEventCard key={event.id} event={event} />
-                ))}
-              </div>
-            </>
-          ) : null}
-        </>
-      ) : (
-        <EmptyState />
-      )}
-
-      {pastEvents.length > 0 ? (
-        <>
-          <SectionDivider className="mb-5" handwritten="pastDinners" />
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
-            {pastEvents.map((event) => (
-              <CompactEventCard key={event.id} event={event} />
-            ))}
-          </div>
-        </>
-      ) : null}
-    </PageContainer>
+        {pastEvents.length > 0 ? (
+          <section className="pt-14 md:pt-20">
+            <SectionDivider className="mb-6" handwritten="pastDinners" />
+            <EventGrid>
+              {pastEvents.map((event) => (
+                <CompactEventCard key={event.id} event={event} />
+              ))}
+            </EventGrid>
+          </section>
+        ) : null}
+      </PageContainer>
+    </main>
   );
 }
 
@@ -99,15 +107,15 @@ function EmptyState() {
   const t = useText();
 
   return (
-    <div className="mb-14 flex flex-col gap-5 py-10 md:mb-20 md:gap-6 md:py-16">
-      <HandDrawnRule className="text-crayon/45 w-32" />
+    <div className="flex flex-col gap-4">
+      <HandDrawnRule className="text-crayon w-32" />
       <span className="text-muted-foreground text-sm font-semibold">
         {t("events.empty.label")}
       </span>
       <h2 className={cn("max-w-md", pageTitleClassName)}>
         {t("events.empty.heading")}
       </h2>
-      <p className="text-muted-foreground max-w-md text-sm font-light whitespace-pre-line md:text-lg">
+      <p className="text-muted-foreground max-w-md text-lg whitespace-pre-line">
         {t("events.empty.body")}
       </p>
       <a
