@@ -9,6 +9,7 @@ export const siteTexts = defineTexts("site", {
 
   "nav.events": { label: "Events link", default: "events" },
   "nav.gallery": { label: "Gallery link", default: "gallery" },
+  "nav.catering": { label: "Catering link", default: "catering" },
   "nav.about": { label: "About link", default: "about" },
   "nav.instagram": { label: "Instagram link", default: "instagram" },
   "nav.admin": {

@@ -30,6 +30,9 @@ export function Footer() {
             <Link to="/gallery" className={linkClasses}>
               {t("site.nav.gallery")}
             </Link>
+            <Link to="/catering" className={linkClasses}>
+              {t("site.nav.catering")}
+            </Link>
             <Link to="/about" className={linkClasses}>
               {t("site.nav.about")}
             </Link>
@@ -64,6 +67,9 @@ export function Footer() {
           </Link>
           <Link to="/gallery" className={linkClasses}>
             {t("site.nav.gallery")}
+          </Link>
+          <Link to="/catering" className={linkClasses}>
+            {t("site.nav.catering")}
           </Link>
           <Link to="/about" className={linkClasses}>
             {t("site.nav.about")}

@@ -62,6 +62,12 @@ function buildNavItems({
     },
     {
       kind: "link",
+      label: t("site.nav.catering"),
+      to: "/catering",
+      isActive: (pathname) => pathname.startsWith("/catering"),
+    },
+    {
+      kind: "link",
       label: t("site.nav.about"),
       to: "/about",
       isActive: (pathname) => pathname.startsWith("/about"),

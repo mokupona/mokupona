@@ -5,21 +5,26 @@ import {
   useForm,
 } from "@conform-to/react";
 import { getZodConstraint, parseWithZod } from "@conform-to/zod/v4";
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
 import { data, useFetcher } from "react-router";
 
 import type { Route } from "./+types/about";
 
 import { ErrorList, Field, TextareaField } from "~/components/forms";
-import { HandDrawnRule } from "~/components/hand-drawn";
 import { PersonGrid } from "~/components/person-card";
 import { RouteErrorContent } from "~/components/route-error-content";
 import {
   Eyebrow,
   PageContainer,
   pageTitleClassName,
+  SecondaryCTA,
   SectionDivider,
 } from "~/components/section";
+import {
+  FeatureSection,
+  Paragraphs,
+  StorySection,
+} from "~/components/story-section";
 import { Button } from "~/components/ui/button";
 import {
   Dialog,
@@ -32,14 +37,12 @@ import { HoneypotField } from "~/features/forms/honeypot-field";
 import { checkHoneypot } from "~/features/forms/honeypot.server";
 import { sendTemplate } from "~/features/mail/mail.server";
 import { textFromMatches } from "~/features/site-text/meta";
-import { RichText, type RichTextTags } from "~/features/site-text/rich-text";
 import { useText } from "~/features/site-text/site-text-context";
 import { getText } from "~/features/site-text/site-text.server";
 import {
   createVolunteerSignupSchema,
   VOLUNTEER_INBOX,
 } from "~/features/volunteers/schema";
-import { cn } from "~/lib/utils";
 import { listBoardMembers } from "~/models/board-member.server";
 import { listVolunteers } from "~/models/volunteer.server";
 import { getClientIPAddress } from "~/shared/http.server";
@@ -189,6 +192,14 @@ export default function AboutPage({ loaderData }: Route.ComponentProps) {
         <Paragraphs text={t("about.what.body")} />
       </StorySection>
 
+      <StorySection
+        eyebrow={t("about.catering.eyebrow")}
+        headline={t("about.catering.headline")}
+      >
+        <Paragraphs text={t("about.catering.body")} />
+        <SecondaryCTA to="/catering">{t("about.catering.link")}</SecondaryCTA>
+      </StorySection>
+
       <PageContainer as="section" className="pt-8 md:pt-12">
         <SectionDivider className="mb-8">
           {t("about.team.heading")}
@@ -237,79 +248,6 @@ export default function AboutPage({ loaderData }: Route.ComponentProps) {
 
       <VolunteerSignupDialog open={signupOpen} onOpenChange={setSignupOpen} />
     </main>
-  );
-}
-
-/** Splits a text on blank lines, so admins can write several paragraphs. */
-function Paragraphs({ text, tags }: { text: string; tags?: RichTextTags }) {
-  return text
-    .split(/\n\s*\n/)
-    .map((paragraph) => paragraph.trim())
-    .filter(Boolean)
-    .map((paragraph, index) => (
-      <p key={index} className="whitespace-pre-line">
-        <RichText text={paragraph} tags={tags} />
-      </p>
-    ));
-}
-
-/** Heading on the left, story on the right — the page's main rhythm. */
-function StorySection({
-  eyebrow,
-  headline,
-  children,
-}: {
-  eyebrow: string;
-  headline: string;
-  children: ReactNode;
-}) {
-  return (
-    <PageContainer as="section">
-      <div className="grid items-start gap-3 py-14 md:grid-cols-[1fr_1.2fr] md:gap-12 md:py-24">
-        <div className="flex flex-col gap-3 md:gap-4">
-          <Eyebrow>{eyebrow}</Eyebrow>
-          <h2 className="text-2xl leading-tight font-light tracking-tight md:text-3xl">
-            {headline}
-          </h2>
-        </div>
-        <div className="text-muted-foreground flex flex-col gap-4 text-base font-light md:text-lg">
-          {children}
-        </div>
-      </div>
-    </PageContainer>
-  );
-}
-
-/** A single wide column with a larger headline, for the page's big moments. */
-function FeatureSection({
-  eyebrow,
-  headline,
-  className,
-  children,
-}: {
-  eyebrow: string;
-  headline: string;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <PageContainer as="section">
-      <div
-        className={cn(
-          "flex max-w-3xl flex-col gap-5 py-16 md:gap-6 md:py-28",
-          className,
-        )}
-      >
-        <HandDrawnRule className="text-crayon/45 w-32" />
-        <Eyebrow>{eyebrow}</Eyebrow>
-        <h2 className="text-3xl leading-tight font-light tracking-tight text-balance md:text-4xl">
-          {headline}
-        </h2>
-        <div className="text-muted-foreground flex flex-col gap-5 text-lg font-light md:text-xl">
-          {children}
-        </div>
-      </div>
-    </PageContainer>
   );
 }
 

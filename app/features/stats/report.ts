@@ -138,6 +138,7 @@ const PAGE_LABELS: Record<string, string> = {
   "/": "Landing page",
   "/events": "Events list",
   "/gallery": "Gallery",
+  "/catering": "Catering",
   "/about": "About",
   "/musi": "musi (the game)",
   "/privacy": "Privacy policy",
