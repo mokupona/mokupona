@@ -8,6 +8,10 @@ delete a task once it is done.
 - [ ] Write the after-event text for the website for the last event,
       **Harvest Season**. (added 2026-12-03 by Baji)
 
+- [ ] Pre-Davos checks before signing on 8 January 2027: Kantonales Labor,
+      Allianz and the venue. Questions in `catering-pre-davos.md`, "Checks
+      before the event". (added 2026-12-26 by Dan)
+
 ## Bharat
 
 - [ ] Set up automated backups for the mokupona DB. (added 2026-12-04 by Baji)

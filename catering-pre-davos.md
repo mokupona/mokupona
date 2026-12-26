@@ -242,6 +242,41 @@ For comparison: Apero 7,705 (77.05 pp); Table service 2 courses 7,820
 - 2026-12-03 (Dan): Show a 7-dish menu as a high-end comparison (an
   estimate, see the price table).
 
+## Checks before the event (added 2026-12-26 by Dan)
+
+Calls and emails to make before signing on 8 January 2027. Tick off each
+question and note the answer here.
+
+### Kantonales Labor Zürich (043 244 71 00)
+
+- [ ] Do we need to register as a food business for this one paid dinner
+      for 100 guests?
+- [ ] If yes: which form do we use, and what food safety records do we
+      need to keep?
+
+### Allianz (contact@allianz.ch, policy T80.2.268.353)
+
+In writing, before signing on 8 January. Baji's Allianz task in `TODO.md`
+(2026-12-22) has more questions for the same call.
+
+- [ ] Does our policy cover a paid catering job at an outside venue?
+- [ ] Does it include food poisoning, damage to the church and serving
+      wine?
+- [ ] If not, can they extend the cover before 16 January?
+- [ ] Is this year's premium paid?
+
+### Venue: Johanneskirche (through Global Shapers)
+
+- [ ] Can we get in at 9:00 on Saturday 16 January? Who opens up, or where
+      do we get the key?
+- [ ] Can we bring ingredients on Friday 15 January, and at what time?
+- [ ] If yes: is there enough fridge space overnight, and is the kitchen
+      locked?
+- [ ] Can we use the kitchen from 9:00, and is anything else on in the
+      church that day?
+- [ ] Do we all need to be out by 23:00, or only finished with our own
+      cleaning? The client's full cleaning has to fit in too.
+
 ## What we ask from the client (in the proposal)
 
 - A list of every participant's allergies and dietary needs before the
