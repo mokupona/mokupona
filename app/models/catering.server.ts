@@ -7,7 +7,6 @@ import {
   type ImageMetadata,
 } from "./image.server";
 
-
 import { prisma } from "~/db.server";
 
 export type { CateringSection };
