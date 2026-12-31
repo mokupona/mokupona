@@ -26,6 +26,7 @@ import {
   removeCateringSection,
   reorderCateringPhotos,
   reorderCateringSections,
+  setCateringSectionLayout,
   setCateringSectionVisible,
 } from "~/models/catering.server";
 import { replaceLiveDataTables } from "~/models/live-data.server";
@@ -85,6 +86,8 @@ describe("the catering page", () => {
       eyebrow: null,
       headline: "our kitchen",
       body: "text",
+      items: null,
+      layout: null,
       tone: "sage",
     });
 
@@ -95,6 +98,54 @@ describe("the catering page", () => {
       own.id,
     ]);
     expect(page.sections.at(-1)).toMatchObject({ headline: "our kitchen" });
+  });
+
+  it("shows a section's points in the style an admin picks", async () => {
+    const layouts = async () =>
+      Object.fromEntries(
+        (await getCateringPage(await getCateringSettings())).sections.map(
+          (section) => [section.kind, section.layout],
+        ),
+      );
+    expect(await layouts()).toEqual({
+      experience: "cards",
+      photos: null,
+      workshop: "cards",
+      dinner: "cards",
+      formats: "cards",
+      process: "numbered",
+      menu: "lines",
+      pricing: "cards",
+      contact: null,
+    });
+
+    const process = (await listCateringSections()).find(
+      (section) => section.kind === "process",
+    )!;
+    await setCateringSectionLayout(process.id, "text");
+
+    expect(await layouts()).toMatchObject({ process: "text", menu: "lines" });
+  });
+
+  it("reads the points of an admin's own section", async () => {
+    await createCustomCateringSection({
+      eyebrow: null,
+      headline: "what you get",
+      body: null,
+      items: "a long table\nfor everyone\nto share\n\n\nflowers",
+      layout: "lines",
+      tone: "plain",
+    });
+
+    const page = await getCateringPage(await getCateringSettings());
+
+    expect(page.sections.at(-1)).toMatchObject({
+      layout: "lines",
+      items: [
+        { title: "a long table", body: "for everyone\nto share" },
+        { title: "flowers", body: "" },
+      ],
+    });
   });
 
   it("drops an order that doesn't name every section once", async () => {
@@ -164,6 +215,8 @@ describe("the catering page", () => {
       eyebrow: null,
       headline: "x",
       body: null,
+      items: null,
+      layout: null,
       tone: "plain",
     });
     const place = { sectionId: own.id };

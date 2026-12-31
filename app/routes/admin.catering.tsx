@@ -34,6 +34,7 @@ import { requestLoggerContext } from "~/features/auth/middleware.server";
 import {
   GALLERY_LABELS,
   isCustomSection,
+  LAYOUT_LABELS,
   SECTION_INFO,
   sectionLabel,
 } from "~/features/catering/admin-catering";
@@ -42,7 +43,10 @@ import {
   CATERING_GALLERIES,
   GALLERY_LOOK,
   isBuiltInSection,
+  layoutOf,
+  SECTION_LAYOUTS,
   type CateringGallery,
+  type SectionLayout,
 } from "~/features/catering/catering";
 import {
   getCateringSettings,
@@ -58,6 +62,7 @@ import {
   listCateringSections,
   removeCateringSection,
   reorderCateringSections,
+  setCateringSectionLayout,
   setCateringSectionVisible,
 } from "~/models/catering.server";
 import { redirectWithToast } from "~/utils/toast.server";
@@ -76,6 +81,11 @@ const ActionSchema = z.discriminatedUnion("intent", [
     sectionId: z.string().min(1),
     visible: flag,
   }),
+  z.object({
+    intent: z.literal("layout"),
+    sectionId: z.string().min(1),
+    layout: z.enum(SECTION_LAYOUTS),
+  }),
   z.object({ intent: z.literal("add"), kind: z.enum(BUILT_IN_SECTIONS) }),
   z.object({ intent: z.literal("remove"), sectionId: z.string().min(1) }),
   z.object({ intent: z.literal("reorder"), order: z.array(z.string()) }),
@@ -93,13 +103,16 @@ export async function loader() {
 
   return {
     settings,
-    sections: sections.map(({ id, kind, visible, headline }) => ({
-      id,
-      kind,
-      visible,
-      headline,
-      photoCount: count((photo) => photo.sectionId === id),
-    })),
+    sections: sections.map(
+      ({ id, kind, visible, headline, layout, items }) => ({
+        id,
+        kind,
+        visible,
+        headline,
+        layout: layoutOf({ kind, layout, items }),
+        photoCount: count((photo) => photo.sectionId === id),
+      }),
+    ),
     missing: BUILT_IN_SECTIONS.filter(
       (kind) => !sections.some((section) => section.kind === kind),
     ),
@@ -137,6 +150,9 @@ export async function action({ request, context }: Route.ActionArgs) {
       return null;
     case "visible":
       await setCateringSectionVisible(change.sectionId, change.visible);
+      return null;
+    case "layout":
+      await setCateringSectionLayout(change.sectionId, change.layout);
       return null;
     case "add":
       await addBuiltInCateringSection(change.kind);
@@ -247,7 +263,8 @@ function SectionList({ sections }: { sections: LoaderData["sections"] }) {
         <h2 className="text-xl font-semibold">Sections</h2>
         <p className="text-muted-foreground mt-1 text-sm">
           Drag them, or use the arrows, to change the order on the page. The
-          title at the top always comes first.
+          title at the top always comes first. “Style” sets how a section shows
+          its points.
         </p>
       </div>
 
@@ -310,6 +327,13 @@ function SectionRow({
           <p className="text-muted-foreground text-sm">
             {info?.description ?? "Your own section."}
           </p>
+          {section.layout ? (
+            <LayoutPicker
+              sectionId={section.id}
+              layout={section.layout}
+              label={label}
+            />
+          ) : null}
         </div>
       </div>
 
@@ -382,6 +406,43 @@ function SectionRow({
         <RemoveSection section={section} label={label} />
       </div>
     </Card>
+  );
+}
+
+/** Numbered, plain list, cards or text; saved as soon as it's picked. */
+function LayoutPicker({
+  sectionId,
+  layout,
+  label,
+}: {
+  sectionId: string;
+  layout: SectionLayout;
+  label: string;
+}) {
+  const fetcher = useFetcher();
+  const saving = fetcher.formData?.get("layout");
+
+  return (
+    <label className="mt-2 flex w-fit items-center gap-2 text-sm font-semibold">
+      Style
+      <select
+        aria-label={`Style of “${label}”`}
+        value={typeof saving === "string" ? saving : layout}
+        onChange={(event) =>
+          void fetcher.submit(
+            { intent: "layout", sectionId, layout: event.target.value },
+            { method: "POST" },
+          )
+        }
+        className="border-input bg-card focus-visible:outline-ring h-9 cursor-pointer rounded-md border px-2 text-sm font-normal focus-visible:outline-2"
+      >
+        {SECTION_LAYOUTS.map((option) => (
+          <option key={option} value={option}>
+            {LAYOUT_LABELS[option]}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 

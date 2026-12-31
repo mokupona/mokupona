@@ -18,9 +18,14 @@ import { Button, buttonVariants } from "~/components/ui/button";
 import {
   CustomSectionSchema,
   isCustomSection,
+  LAYOUT_LABELS,
   TONE_LABELS,
 } from "~/features/catering/admin-catering";
-import { CUSTOM_TONES, toCustomTone } from "~/features/catering/catering";
+import {
+  CUSTOM_TONES,
+  SECTION_LAYOUTS,
+  toCustomTone,
+} from "~/features/catering/catering";
 import {
   createCustomCateringSection,
   getCateringSection,
@@ -44,6 +49,8 @@ export async function loader({ params }: Route.LoaderArgs) {
       eyebrow: section.eyebrow,
       headline: section.headline,
       body: section.body,
+      items: section.items,
+      layout: section.layout ?? "cards",
       tone: toCustomTone(section.tone),
     },
   };
@@ -90,7 +97,7 @@ export default function AdminCateringSectionPage({
     lastResult: actionData,
     shouldValidate: "onBlur",
     constraint: getZodConstraint(CustomSectionSchema),
-    defaultValue: section ?? { tone: "plain" },
+    defaultValue: section ?? { tone: "plain", layout: "cards" },
     onValidate({ formData }) {
       return parseWithZod(formData, { schema: CustomSectionSchema });
     },
@@ -124,6 +131,28 @@ export default function AdminCateringSectionPage({
           description="Leave an empty line between paragraphs."
           textareaProps={{ ...getTextareaProps(fields.body), rows: 8 }}
           errors={fields.body.errors}
+        />
+        <TextareaField
+          labelProps={{ children: "Points (optional)" }}
+          description="The first line of each point is its title, the lines under it are its text. Leave an empty line between two points."
+          textareaProps={{
+            ...getTextareaProps(fields.items),
+            rows: 8,
+            placeholder:
+              "A title\nA sentence or two about it.\n\nAnother title\nAnd its text.",
+          }}
+          errors={fields.items.errors}
+        />
+        <SelectField
+          labelProps={{ children: "Style of the points" }}
+          selectProps={{
+            ...getSelectProps(fields.layout),
+            options: SECTION_LAYOUTS.map((layout) => ({
+              value: layout,
+              label: LAYOUT_LABELS[layout],
+            })),
+          }}
+          errors={fields.layout.errors}
         />
         <SelectField
           labelProps={{ children: "Background" }}

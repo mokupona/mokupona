@@ -82,6 +82,8 @@ export interface CustomSectionData {
   eyebrow: string | null;
   headline: string;
   body: string | null;
+  items: string | null;
+  layout: string | null;
   tone: string;
 }
 
@@ -124,6 +126,10 @@ export async function updateCustomCateringSection(
 
 export async function setCateringSectionVisible(id: string, visible: boolean) {
   await prisma.cateringSection.updateMany({ where: { id }, data: { visible } });
+}
+
+export async function setCateringSectionLayout(id: string, layout: string) {
+  await prisma.cateringSection.updateMany({ where: { id }, data: { layout } });
 }
 
 /**

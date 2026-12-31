@@ -5,9 +5,11 @@ import {
   CUSTOM_TONES,
   isBuiltInSection,
   isCateringGallery,
+  SECTION_LAYOUTS,
   type BuiltInSection,
   type CateringGallery,
   type CateringPlace,
+  type SectionLayout,
 } from "./catering";
 
 /** What the admin area calls the sections and what each one is for. */
@@ -91,6 +93,13 @@ export const TONE_LABELS: Record<(typeof CUSTOM_TONES)[number], string> = {
   ink: "Dark plum",
 };
 
+export const LAYOUT_LABELS: Record<SectionLayout, string> = {
+  numbered: "Numbered list",
+  lines: "List without numbers",
+  cards: "Cards",
+  text: "Plain text",
+};
+
 /** An admin's own section. */
 export const CustomSectionSchema = z.object({
   eyebrow: z
@@ -110,6 +119,13 @@ export const CustomSectionSchema = z.object({
     .max(5000)
     .optional()
     .transform((value) => value || null),
+  items: z
+    .string()
+    .trim()
+    .max(5000)
+    .optional()
+    .transform((value) => value || null),
+  layout: z.enum(SECTION_LAYOUTS),
   tone: z.enum(CUSTOM_TONES),
 });
 

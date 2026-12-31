@@ -583,10 +583,16 @@ model CateringSection {
   position Int     @default(0)
   visible  Boolean @default(true)
 
-  // only used by "custom" sections
+  // how its points are shown: "numbered", "lines", "cards" or "text"; null is
+  // the kind's usual style (DEFAULT_LAYOUTS in catering.ts)
+  layout   String?
+
+  // only used by "custom" sections; items holds the points as an admin typed
+  // them (see parseItems in catering.ts)
   eyebrow  String?
   headline String?
   body     String?
+  items    String?
   tone     String?
 
   createdAt DateTime @default(now())

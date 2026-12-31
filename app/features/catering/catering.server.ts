@@ -1,6 +1,8 @@
 import {
   CATERING_GALLERIES,
   isCateringGallery,
+  layoutOf,
+  parseItems,
   type CateringGallery,
 } from "./catering";
 
@@ -89,13 +91,15 @@ export async function getCateringPage(settings: CateringSettings) {
 
   const sections = rows
     .filter((section) => section.visible)
-    .map(({ id, kind, eyebrow, headline, body, tone }) => ({
+    .map(({ id, kind, eyebrow, headline, body, tone, layout, items }) => ({
       id,
       kind,
       eyebrow,
       headline,
       body,
       tone,
+      layout: layoutOf({ kind, layout, items }),
+      items: parseItems(items),
       photos: photos.filter((photo) => photo.sectionId === id).map(toPhoto),
     }));
 

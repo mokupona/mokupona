@@ -165,6 +165,25 @@ describe("admin catering page", () => {
     ]);
   });
 
+  it("changes how a section shows its points, but not to a made-up style", async () => {
+    const [section] = await listCateringSections();
+    const pick = (layout: string) =>
+      change([
+        ["intent", "layout"],
+        ["sectionId", section.id],
+        ["layout", layout],
+      ]);
+
+    await pick("numbered");
+    expect((await listCateringSections())[0].layout).toBe("numbered");
+    expect((await pick("sideways").catch((e) => e)).status).toBe(400);
+
+    await prisma.cateringSection.update({
+      where: { id: section.id },
+      data: { layout: null },
+    });
+  });
+
   it("refuses anything it doesn't know", async () => {
     const refused = await change([["intent", "explode"]]).catch((e) => e);
     expect(refused.status).toBe(400);
