@@ -8,6 +8,7 @@ import { setCateringPageEnabled } from "./catering.server";
 
 import { prisma } from "~/db.server";
 import { optionalUserContext } from "~/features/auth/middleware.server";
+import { resetContactSlots } from "~/features/forms/contact-guard.server";
 import {
   HONEYPOT_FIELD_NAME,
   HONEYPOT_VALID_FROM_FIELD_NAME,
@@ -29,13 +30,23 @@ function visitorContext() {
   return context;
 }
 
-async function submit(body: Record<string, string>) {
+const BROWSER =
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+
+async function submit(
+  body: Record<string, string>,
+  headers: Record<string, string> = {},
+) {
   const result = await action({
     request: new Request("http://localhost/catering", {
       method: "POST",
+      headers: { "User-Agent": BROWSER, ...headers },
       body: new URLSearchParams({
         [HONEYPOT_FIELD_NAME]: "",
-        [HONEYPOT_VALID_FROM_FIELD_NAME]: getHoneypotInputProps().validFrom,
+        // the page was opened a minute ago
+        [HONEYPOT_VALID_FROM_FIELD_NAME]: getHoneypotInputProps(
+          Date.now() - 60_000,
+        ).validFrom,
         ...body,
       }),
     }),
@@ -55,6 +66,7 @@ const REQUEST = {
 
 beforeEach(async () => {
   sendTemplateMock.mockReset();
+  resetContactSlots();
   // it starts out off
   await setCateringPageEnabled(true);
 });
@@ -97,6 +109,47 @@ describe("catering contact form", () => {
 
     expect(result.init?.status).toBe(500);
     expect(JSON.stringify(result.data)).toContain(CATERING_INBOX);
+  });
+
+  it("doesn't mail what scripts and advertisers send", async () => {
+    const tries = [
+      await submit(REQUEST, { "User-Agent": "python-requests/2.32" }),
+      await submit(REQUEST, { "User-Agent": "" }),
+      await submit(REQUEST, { "Sec-Fetch-Site": "cross-site" }),
+      await submit({ ...REQUEST, message: '<a href="//x.example">win</a>' }),
+      await submit({ ...REQUEST, name: "https://x.example" }),
+      await submit({
+        ...REQUEST,
+        message: "http://a.example http://b.example www.c.example",
+      }),
+    ];
+
+    for (const { data, init } of tries) {
+      expect(init?.status).toBe(400);
+      expect(JSON.stringify(data)).toContain(CATERING_INBOX);
+    }
+    expect(sendTemplateMock).not.toHaveBeenCalled();
+  });
+
+  it("lets a person mention a link or two", async () => {
+    const message =
+      "at https://the-old-mill.example, see www.our-choir.example";
+    await submit({ ...REQUEST, message });
+
+    expect(sendTemplateMock).toHaveBeenCalledOnce();
+  });
+
+  it("has someone send it again who was faster than anyone can type", async () => {
+    const result = await submit({
+      ...REQUEST,
+      [HONEYPOT_VALID_FROM_FIELD_NAME]: getHoneypotInputProps().validFrom,
+    });
+
+    expect(result.init?.status).toBe(400);
+    expect(JSON.stringify(result.data)).toContain(
+      (await getText())("site.forms.retry"),
+    );
+    expect(sendTemplateMock).not.toHaveBeenCalled();
   });
 
   it("writes a mail with only the details that were given", async () => {

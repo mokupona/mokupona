@@ -1,5 +1,4 @@
 import { createHmac, randomBytes } from "node:crypto";
-import { isIP } from "node:net";
 
 import { isbot } from "isbot";
 
@@ -9,7 +8,7 @@ import type { ValidatedUser } from "~/features/auth/guards.server";
 import { ADMIN_ROLE_NAMES } from "~/features/auth/roles";
 import { requestLogger } from "~/logger/request-context.server";
 import { createStatHit } from "~/models/stat-hit.server";
-import { getClientIPAddress } from "~/shared/http.server";
+import { getClientIPAddress, getVisitorAddress } from "~/shared/http.server";
 
 /**
  * Marks a browser the team uses, so its visits stay out of the statistics
@@ -72,23 +71,13 @@ export async function statsTrackingFor(
   };
 }
 
-function parseAddress(value: string | null | undefined) {
-  const address = value?.trim().toLowerCase();
-  return address && isIP(address) ? address : null;
-}
-
 /**
  * The visitor's address as the proxy in front of the app saw it: Fly's
  * header where it still runs there, the `X-Real-IP` and first
  * `X-Forwarded-For` entry Railway's edge sets otherwise. Only ever hashed.
  */
 function visitorAddress(request: Request) {
-  return (
-    getClientIPAddress(request) ??
-    parseAddress(request.headers.get("X-Real-IP")) ??
-    parseAddress(request.headers.get("X-Forwarded-For")?.split(",")[0]) ??
-    ""
-  );
+  return getClientIPAddress(request) ?? getVisitorAddress(request) ?? "";
 }
 
 // One random key per calendar day, held in memory only. Once the day is

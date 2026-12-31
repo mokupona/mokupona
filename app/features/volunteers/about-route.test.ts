@@ -6,6 +6,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { VOLUNTEER_INBOX } from "./schema";
 
 import {
+  MAX_PER_VISITOR,
+  resetContactSlots,
+} from "~/features/forms/contact-guard.server";
+import {
   HONEYPOT_FIELD_NAME,
   HONEYPOT_VALID_FROM_FIELD_NAME,
 } from "~/features/forms/honeypot";
@@ -22,10 +26,15 @@ vi.mock("~/features/mail/mail.server", () => ({
 
 const sendTemplateMock = vi.mocked(sendTemplate);
 
+const BROWSER =
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+
 function fromBrowser(body: Record<string, string> = {}) {
   return {
     [HONEYPOT_FIELD_NAME]: "",
-    [HONEYPOT_VALID_FROM_FIELD_NAME]: getHoneypotInputProps().validFrom,
+    // the page was opened a minute ago
+    [HONEYPOT_VALID_FROM_FIELD_NAME]: getHoneypotInputProps(Date.now() - 60_000)
+      .validFrom,
     ...body,
   };
 }
@@ -34,6 +43,7 @@ async function submit(body: Record<string, string>) {
   const result = await action({
     request: new Request("http://localhost/about", {
       method: "POST",
+      headers: { "User-Agent": BROWSER },
       body: new URLSearchParams(body),
     }),
     params: {},
@@ -49,6 +59,7 @@ async function submit(body: Record<string, string>) {
 
 beforeEach(() => {
   sendTemplateMock.mockReset();
+  resetContactSlots();
 });
 
 describe("about page volunteer sign-up", () => {
@@ -100,7 +111,8 @@ describe("about page volunteer sign-up", () => {
       email: "lena@example.com",
     });
 
-    expect(result.init?.status).toBe(400);
+    // a 200, so the page fetches a fresh stamp for the second try
+    expect(result.init?.status).toBe(200);
     expect(JSON.stringify(result.data)).toContain(
       (await getText())("site.forms.retry"),
     );
@@ -116,6 +128,18 @@ describe("about page volunteer sign-up", () => {
 
     expect(result.init?.status).toBe(500);
     expect(JSON.stringify(result.data)).toContain(VOLUNTEER_INBOX);
+  });
+
+  it("stops one visitor's flood and points them to our address", async () => {
+    const send = () =>
+      submit(fromBrowser({ name: "lena huber", email: "lena@example.com" }));
+    for (let i = 0; i < MAX_PER_VISITOR; i++) await send();
+
+    const result = await send();
+
+    expect(result.init?.status).toBe(429);
+    expect(JSON.stringify(result.data)).toContain(VOLUNTEER_INBOX);
+    expect(sendTemplateMock).toHaveBeenCalledTimes(MAX_PER_VISITOR);
   });
 });
 
