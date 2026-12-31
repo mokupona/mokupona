@@ -36,6 +36,7 @@ Added 2026-12-31. Contract deadlines fall between 6 and 9 January. Links and ope
 - [ ] Print menus and recipe cards
 - [ ] Check the church's tableware: 100 soup bowls, spoons, plates, forks, knives, dessert spoons; 200 glasses or cups; 25 carafes; 25 platters per shared course; 25 soup serving pots and ladles
 - [ ] Check burners, ovens, pot sizes, dishwasher and freezer at the church
+- [ ] Check for a PA system with a microphone, set up and working
 - [ ] Ask Deniz for the large Tupperware; find cool boxes and ice packs for the ice cream
 - [ ] Book the car for transport
 - [ ] Build the shopping list; delivery to Das Provisorium on Thu 14, with someone there to receive it
