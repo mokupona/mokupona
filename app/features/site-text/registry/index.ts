@@ -76,7 +76,7 @@ export const SITE_TEXT_CATEGORIES = [
     id: "catering",
     label: "Catering & events",
     description:
-      "The catering page: the offer, the example menu, the storytelling workshop and prices.",
+      "The catering page, its photo galleries and the contact form. Which sections show, their order and the photos are under Admin → Catering.",
     path: "/catering",
   },
   {

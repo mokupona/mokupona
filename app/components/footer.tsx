@@ -4,6 +4,7 @@ import { Eyebrow } from "./section";
 
 import { useText } from "~/features/site-text/site-text-context";
 import { Glyph } from "~/features/sitelen/sprite";
+import { useCateringEnabled } from "~/shared/root-data";
 
 const linkClasses =
   "text-foreground/85 hover:text-foreground focus-visible:outline-ring w-fit rounded-sm py-1.5 text-base underline-offset-4 hover:underline focus-visible:outline-2";
@@ -11,6 +12,7 @@ const linkClasses =
 /** `compact`: a single line, for the admin area. */
 export function Footer({ compact = false }: { compact?: boolean }) {
   const t = useText();
+  const cateringEnabled = useCateringEnabled();
 
   if (compact) {
     return (
@@ -56,9 +58,11 @@ export function Footer({ compact = false }: { compact?: boolean }) {
               <Link to="/gallery" className={linkClasses}>
                 {t("site.nav.gallery")}
               </Link>
-              <Link to="/catering" className={linkClasses}>
-                {t("site.nav.catering")}
-              </Link>
+              {cateringEnabled ? (
+                <Link to="/catering" className={linkClasses}>
+                  {t("site.nav.catering")}
+                </Link>
+              ) : null}
               <Link to="/about" className={linkClasses}>
                 {t("site.nav.about")}
               </Link>

@@ -28,6 +28,7 @@ import {
   requestLoggerMiddleware,
   resolveOptionalUserMiddleware,
 } from "~/features/auth/middleware.server";
+import { getCateringSettings } from "~/features/catering/catering.server";
 import { getHoneypotInputProps } from "~/features/forms/honeypot.server";
 import { SiteTextProvider } from "~/features/site-text/site-text-context";
 import { getSiteTextOverrides } from "~/features/site-text/site-text.server";
@@ -68,12 +69,13 @@ export const middleware: Route.MiddlewareFunction[] = [
 export const loader = async ({ request, context }: Route.LoaderArgs) => {
   const domainUrl = getDomainUrl(request);
   const user = await context.get(optionalUserContext)();
-  const [{ toast, headers }, siteText, stats] = await Promise.all([
+  const [{ toast, headers }, siteText, stats, catering] = await Promise.all([
     getToast(request),
     // only the admin's edits travel; the defaults ship with the code
     getSiteTextOverrides(),
     // also marks the browser the moment a moderator or admin is seen in it
     statsTrackingFor(request, user),
+    getCateringSettings(),
   ]);
   const allowIndexing = process.env.ALLOW_INDEXING !== "false";
   const cypressSupport = process.env.CYPRESS_SUPPORT === "true";
@@ -90,6 +92,8 @@ export const loader = async ({ request, context }: Route.LoaderArgs) => {
       cloudinaryCloudName: process.env.CLOUDINARY_CLOUD_NAME ?? null,
       honeypot: getHoneypotInputProps(),
       siteText,
+      // links to the catering page only show while it's switched on
+      cateringEnabled: catering.page,
       trackStats: !stats.excluded,
     },
     {
@@ -196,6 +200,24 @@ export type RouteHandle = {
   adminChrome?: boolean;
 };
 
+/** Only when the root itself fails: there is no header, footer or data. */
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  return <RouteErrorContent error={error} />;
+  return (
+    <html lang="en" className="h-full">
+      <head>
+        <meta charSet="UTF-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <Meta />
+        <Links />
+      </head>
+      <body className="h-full scheme-light">
+        <SitelenProvider>
+          <main className="flex min-h-full flex-col p-3 md:p-4">
+            <RouteErrorContent error={error} />
+          </main>
+        </SitelenProvider>
+        <Scripts />
+      </body>
+    </html>
+  );
 }

@@ -411,6 +411,7 @@ model Image {
   volunteer    Volunteer?
   galleryLinks EventGalleryImage[]
   guestAlbumLinks GuestAlbumImage[]
+  cateringPhotos  CateringPhoto[]
 }
 
 // Grants one image membership in one event's gallery. Deleting a link
@@ -566,6 +567,58 @@ model StatHit {
 // Not copied to staging by the live data sync: each site keeps its own.
 model AuthSetting {
   // "emailSignup" or "google"
+  toggle  String  @id
+  enabled Boolean
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// One block of the /catering page. The built-in kinds
+// (app/features/catering/catering.ts) take their words from the site texts;
+// "custom" ones, written by an admin, carry their own.
+model CateringSection {
+  id       String  @id @default(cuid())
+  kind     String
+  position Int     @default(0)
+  visible  Boolean @default(true)
+
+  // only used by "custom" sections
+  eyebrow  String?
+  headline String?
+  body     String?
+  tone     String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  photos CateringPhoto[]
+}
+
+// A photo on the catering page: in one of its sections, or in one of the
+// galleries behind the sitelen pona symbols. Exactly one of the two is set.
+model CateringPhoto {
+  id       String  @id @default(cuid())
+  gallery  String?
+  caption  String?
+  position Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  section   CateringSection? @relation(fields: [sectionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  sectionId String?
+  image     Image            @relation(fields: [imageId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  imageId   String
+
+  @@index([sectionId])
+  @@index([gallery])
+  @@index([imageId])
+}
+
+// The catering page's switches; one nobody has switched has no row and is on.
+model CateringSetting {
+  // "page", or "gallery:<slug>"
   toggle  String  @id
   enabled Boolean
 

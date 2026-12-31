@@ -371,8 +371,16 @@ export async function replaceLiveDataTables(
   return prisma.$transaction(
     async (tx) => {
       const previous = await tx.image.findMany({
-        select: { storageKey: true },
+        select: { id: true, storageKey: true },
       });
+      // The catering page is set up on this site and isn't part of the copy,
+      // so the photos it shows stay; one the copy also has is updated.
+      const cateringImageIds = new Set(
+        (await tx.cateringPhoto.findMany({ select: { imageId: true } })).map(
+          (photo) => photo.imageId,
+        ),
+      );
+      const copiedImageIds = new Set(tables.images.map((image) => image.id));
 
       const creatorEmails = [
         ...new Set(
@@ -406,13 +414,23 @@ export async function replaceLiveDataTables(
       await tx.siteText.deleteMany();
       // takes the event credits with it (the join cascades)
       await tx.volunteer.deleteMany();
-      await tx.image.deleteMany();
+      await tx.image.deleteMany({
+        where: { id: { notIn: [...cateringImageIds] } },
+      });
       await tx.address.deleteMany();
 
       await insertAll(tables.addresses, (data) =>
         tx.address.createMany({ data }),
       );
-      await insertAll(tables.images, (data) => tx.image.createMany({ data }));
+      await insertAll(
+        tables.images.filter((image) => !cateringImageIds.has(image.id)),
+        (data) => tx.image.createMany({ data }),
+      );
+      for (const { id, ...data } of tables.images) {
+        if (cateringImageIds.has(id)) {
+          await tx.image.update({ where: { id }, data });
+        }
+      }
       await insertAll(tables.forms, (data) => tx.form.createMany({ data }));
       await insertAll(tables.formVersions, (data) =>
         tx.formVersion.createMany({
@@ -471,7 +489,12 @@ export async function replaceLiveDataTables(
       );
 
       return {
-        previousStorageKeys: previous.map((image) => image.storageKey),
+        previousStorageKeys: previous
+          .filter(
+            (image) =>
+              !cateringImageIds.has(image.id) || copiedImageIds.has(image.id),
+          )
+          .map((image) => image.storageKey),
       };
     },
     { timeout: REPLACE_TIMEOUT_MS, maxWait: 10_000 },

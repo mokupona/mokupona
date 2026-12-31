@@ -86,6 +86,7 @@ export const IMAGE_REFERENCE_SITES = {
   volunteer: { volunteer: null },
   galleryLinks: { galleryLinks: { none: {} } },
   guestAlbumLinks: { guestAlbumLinks: { none: {} } },
+  cateringPhotos: { cateringPhotos: { none: {} } },
 } as const satisfies Record<string, Prisma.ImageWhereInput>;
 
 // Models-internal plumbing: matches images no reference site points at —

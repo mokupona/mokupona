@@ -309,4 +309,37 @@ export const emailTexts = defineTexts("emails", {
     label: "Volunteer sign-up (to us): small print",
     default: "Reply to this email to answer them directly.",
   },
+
+  "catering.subject": {
+    label: "Catering request (to us): subject",
+    default: "Catering request from {name}",
+    vars: { name: "the person's name" },
+    hint: "Sent to contact@mokupona.ch when someone uses the contact form on the catering page.",
+  },
+  "catering.body": {
+    label: "Catering request (to us): text",
+    default: "{name} ({email}) wrote to us from the catering page.",
+    kind: "paragraph",
+    vars: { name: "the person's name", email: "their email address" },
+  },
+  "catering.details": {
+    label: "Catering request (to us): heading above the details",
+    default: "Their event",
+  },
+  "catering.date": {
+    label: "Catering request (to us): date",
+    default: "When",
+  },
+  "catering.place": {
+    label: "Catering request (to us): place",
+    default: "Where",
+  },
+  "catering.guests": {
+    label: "Catering request (to us): number of guests",
+    default: "Guests",
+  },
+  "catering.note": {
+    label: "Catering request (to us): small print",
+    default: "Reply to this email to answer them directly.",
+  },
 });

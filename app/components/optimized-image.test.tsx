@@ -138,6 +138,27 @@ describe("OptimizedImage blur-up", () => {
     restore();
   });
 
+  it("keeps a photo that fails to load out of sight and says so", () => {
+    const restore = stubImageComplete(false);
+    const onBroken = vi.fn();
+    render(
+      <OptimizedImage
+        image={image}
+        width={640}
+        height={480}
+        alt="An event table"
+        onBroken={onBroken}
+      />,
+    );
+
+    const img = screen.getByAltText("An event table");
+    fireEvent.error(img);
+
+    expect(onBroken).toHaveBeenCalledOnce();
+    expect(img).toHaveClass("opacity-0");
+    restore();
+  });
+
   it("provides a full-opacity noscript fallback so no-JS visitors never sit on the blur", () => {
     const html = renderToString(
       <OptimizedImage image={image} width={640} height={480} alt="A table" />,

@@ -21,6 +21,9 @@ const buttonVariants = cva(
         // little lift on hover the way a glyph pops
         paper:
           "paper-torn rounded-none font-heading text-lg -rotate-1 transition-transform duration-300 ease-[cubic-bezier(.3,1.6,.5,1)] hover:scale-105 hover:rotate-0 motion-reduce:transition-none",
+        // the same paper with the round corners of the cards around it
+        "paper-round":
+          "paper-round font-heading text-lg transition-transform duration-300 ease-[cubic-bezier(.3,1.6,.5,1)] hover:scale-105 focus-visible:outline-offset-6 motion-reduce:transition-none",
       },
       size: {
         default: "h-11 px-6",

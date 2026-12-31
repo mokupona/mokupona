@@ -1,6 +1,7 @@
 import {
   CalendarDaysIcon,
   ChartColumnIcon,
+  CookingPotIcon,
   HandHeartIcon,
   HouseIcon,
   ImagesIcon,
@@ -54,6 +55,11 @@ const TAB_GROUPS: AdminTab[][] = [
       countKey: "locations",
     },
     { to: "/admin/gallery", label: "gallery", icon: ImagesIcon },
+    {
+      to: "/admin/catering",
+      label: "catering",
+      icon: CookingPotIcon,
+    },
     { to: "/admin/texts", label: "texts", icon: TypeIcon },
   ],
   [

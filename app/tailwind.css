@@ -38,6 +38,11 @@
   --smp-rim: rgb(246 240 252);
   --smp-shadow: rgb(43 18 56 / 0.2);
 
+  /* the edge of a paper-round button: a pale tint of the band it sits on */
+  --paper-rim: rgb(247 238 250);
+  /* green ink, for numerals and marks next to sage; 7:1 on paper */
+  --green-deep: rgb(47 88 64);
+
   --background: var(--paper);
   --foreground: var(--ink-strong);
   --card: var(--ax-color-background-card);
@@ -145,6 +150,7 @@
   --color-teal-deep: var(--teal-deep);
   --color-sage: var(--sage);
   --color-blush: var(--blush);
+  --color-green-deep: var(--green-deep);
 
   /* every accent-light call site is text, so it points at a readable teal */
   --color-accent-light: var(--accent-text);
@@ -187,7 +193,50 @@
  * toward red by the same angle the palette was, so drawn marks keep matching
  * --crayon. Retune both together. */
 @utility art-warm {
-  filter: hue-rotate(var(--art-hue-shift));
+  filter: hue-rotate(var(--art-hue-shift)) brightness(var(--art-brightness, 1))
+    var(--art-edge,);
+}
+
+/* Turns the purple paper of the glyphs and paper-round buttons inside it to a
+ * dark green with a pale green edge, for sage surfaces, where purple with a
+ * near-white edge stands out too hard. The same tone-on-tone the purple
+ * glyphs have on blush. */
+@utility paper-green {
+  --art-hue-shift: -112deg;
+  --art-brightness: 0.62;
+  --paper-rim: color-mix(in oklab, var(--sage) 45%, white);
+  /* the glyphs' own rim would be darkened with the paper, so the edge is
+   * drawn around them afterwards */
+  --smp-rim: transparent;
+  --smp-shadow: transparent;
+  --art-edge: drop-shadow(1.5px 1.5px 0 var(--paper-rim))
+    drop-shadow(-1.5px -1.5px 0 var(--paper-rim))
+    drop-shadow(1px 2px 1px rgb(30 60 40 / 0.25));
+}
+
+/* The paper buttons with round corners instead of torn edges: the same
+ * texture, cut to the corners of the cards around it. */
+@utility paper-round {
+  position: relative;
+  isolation: isolate;
+  color: white;
+  text-shadow: 0 1px 1px rgb(43 18 56 / 0.35);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    0 0 0 3px var(--paper-rim),
+    0 3px 4px 3px var(--smp-shadow);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    background: url("/sitelen/paper-light.jpg") 0 0 / 96px;
+    filter: hue-rotate(var(--art-hue-shift))
+      brightness(calc(var(--art-brightness, 1) * 0.72));
+  }
 }
 
 /* Torn-paper surface for the public CTAs, cut from the same paper as the

@@ -46,6 +46,7 @@ import { listBoardMembers } from "~/models/board-member.server";
 import { listVolunteers } from "~/models/volunteer.server";
 import { getClientIPAddress } from "~/shared/http.server";
 import { toPerson } from "~/shared/people.server";
+import { useCateringEnabled } from "~/shared/root-data";
 
 const TOKI_PONA_URL = "https://tokipona.org";
 
@@ -131,6 +132,7 @@ export const meta: Route.MetaFunction = ({ matches }) => {
 export default function AboutPage({ loaderData }: Route.ComponentProps) {
   const { boardMembers, volunteers } = loaderData;
   const t = useText();
+  const cateringEnabled = useCateringEnabled();
   const [signupOpen, setSignupOpen] = useState(false);
   const openSignup = () => setSignupOpen(true);
   const volunteersBody = t("about.volunteers.body");
@@ -191,13 +193,15 @@ export default function AboutPage({ loaderData }: Route.ComponentProps) {
         <Paragraphs text={t("about.what.body")} />
       </StorySection>
 
-      <StorySection
-        eyebrow={t("about.catering.eyebrow")}
-        headline={t("about.catering.headline")}
-      >
-        <Paragraphs text={t("about.catering.body")} />
-        <SecondaryCTA to="/catering">{t("about.catering.link")}</SecondaryCTA>
-      </StorySection>
+      {cateringEnabled ? (
+        <StorySection
+          eyebrow={t("about.catering.eyebrow")}
+          headline={t("about.catering.headline")}
+        >
+          <Paragraphs text={t("about.catering.body")} />
+          <SecondaryCTA to="/catering">{t("about.catering.link")}</SecondaryCTA>
+        </StorySection>
+      ) : null}
 
       <PageContainer as="section" className="pt-8 md:pt-12">
         <SectionDivider className="mb-4">

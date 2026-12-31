@@ -18,6 +18,7 @@ import type { Text } from "~/features/site-text/text";
 import { Glyph, type GlyphWord } from "~/features/sitelen/sprite";
 import { useOptionalUser } from "~/hooks/useOptionalUser";
 import { cn } from "~/lib/utils";
+import { useCateringEnabled } from "~/shared/root-data";
 
 const INSTAGRAM_URL = "https://instagram.com/mokupona";
 
@@ -37,10 +38,12 @@ type NavItem =
 function buildNavItems({
   loggedIn,
   isModerator,
+  cateringEnabled,
   t,
 }: {
   loggedIn: boolean;
   isModerator: boolean;
+  cateringEnabled: boolean;
   t: Text;
 }): NavItem[] {
   const items: NavItem[] = [
@@ -64,13 +67,17 @@ function buildNavItems({
         pathname.startsWith("/gallery") ||
         (pathname.startsWith("/events") && pathname.endsWith("/gallery")),
     },
-    {
-      kind: "link",
-      label: t("site.nav.catering"),
-      to: "/catering",
-      glyph: "poki",
-      isActive: (pathname) => pathname.startsWith("/catering"),
-    },
+    ...(cateringEnabled
+      ? [
+          {
+            kind: "link" as const,
+            label: t("site.nav.catering"),
+            to: "/catering",
+            glyph: "poki" as const,
+            isActive: (pathname: string) => pathname.startsWith("/catering"),
+          },
+        ]
+      : []),
     {
       kind: "link",
       label: t("site.nav.about"),
@@ -134,7 +141,12 @@ export function SiteNav({
     optionalUser?.role.name ?? "",
   );
 
-  const navItems = buildNavItems({ loggedIn, isModerator, t });
+  const navItems = buildNavItems({
+    loggedIn,
+    isModerator,
+    cateringEnabled: useCateringEnabled(),
+    t,
+  });
 
   useEffect(() => {
     setMenuOpen(false);

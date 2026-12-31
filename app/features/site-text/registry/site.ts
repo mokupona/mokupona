@@ -125,12 +125,26 @@ export const siteTexts = defineTexts("site", {
 
   "error.notFoundHeading": {
     label: "Page not found: heading",
-    default: "404 Not Found",
+    default: "this page isn't on the menu",
   },
   "error.notFoundMessage": {
     label: "Page not found: message",
-    default: "Not found",
+    default:
+      "we looked under the tables and in the pantry, but there's nothing here. the link may be old, or have a typo in it.",
+    kind: "paragraph",
     optional: true,
+  },
+  "error.notFoundEvents": {
+    label: "Page not found: button to the events",
+    default: "see our next dinners",
+  },
+  "error.notFoundHome": {
+    label: "Page not found: link to the start page",
+    default: "back to the start",
+  },
+  "error.notFoundTitle": {
+    label: "Page not found: browser tab title",
+    default: "Page not found",
   },
   "error.forbiddenHeading": {
     label: "No access: heading",

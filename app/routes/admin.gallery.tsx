@@ -16,6 +16,7 @@ import {
   GALLERY_SHAPES,
   ImageFramingDialog,
 } from "~/components/admin-image-framer";
+import { useSortableOrder } from "~/components/admin-sortable";
 import { AdminEmptyState, AdminPageHeader } from "~/components/admin-ui";
 import { Field, fileFieldClassName, SelectField } from "~/components/forms";
 import { OptimizedImage } from "~/components/optimized-image";
@@ -566,104 +567,18 @@ function EventGalleryManager({
 
 type GalleryEntries = Route.ComponentProps["loaderData"]["entries"];
 
-function moveTo(order: string[], id: string, toIndex: number): string[] {
-  const next = order.filter((other) => other !== id);
-  next.splice(toIndex, 0, id);
-  return next;
-}
-
-/**
- * The order the admin is arranging, shown optimistically and saved through a
- * fetcher after every move. A drag rearranges live as it passes over other
- * photos and saves once, on drop; a drag that is cancelled (Escape, or a drop
- * outside the list) snaps back.
- */
+/** The event's photos in the order being arranged, saved after every move. */
 function useGalleryOrder(eventId: string, entries: GalleryEntries) {
   const fetcher = useFetcher();
-
-  const serverOrder = entries.map((entry) => entry.id);
-  const serverKey = serverOrder.join(",");
-  const [order, setOrder] = useState(serverOrder);
-  const [syncedKey, setSyncedKey] = useState(serverKey);
-
-  // whatever the server last said wins: an upload, a delete, or the saved
-  // order coming back from revalidation
-  if (serverKey !== syncedKey) {
-    setSyncedKey(serverKey);
-    setOrder(serverOrder);
-  }
-
-  const [draggingId, setDraggingId] = useState<string | null>(null);
-  const orderBeforeDrag = useRef<string[]>([]);
-  const latestOrder = useRef(order);
-  useEffect(() => {
-    latestOrder.current = order;
-  }, [order]);
-
-  function save(next: string[]) {
-    setOrder(next);
-
+  const { ordered, moveBy, drag } = useSortableOrder(entries, (order) => {
     const body = new FormData();
     body.set("intent", "reorder");
     body.set("eventId", eventId);
-    for (const id of next) body.append("order", id);
+    for (const id of order) body.append("order", id);
     void fetcher.submit(body, { method: "POST" });
-  }
-
-  function moveBy(id: string, delta: number) {
-    const from = order.indexOf(id);
-    const to = from + delta;
-    if (from === -1 || to < 0 || to >= order.length) return;
-    save(moveTo(order, id, to));
-  }
-
-  const byId = new Map(entries.map((entry) => [entry.id, entry]));
-  const orderedEntries = order.flatMap((id) => {
-    const entry = byId.get(id);
-    return entry ? [entry] : [];
   });
 
-  const drag = {
-    draggingId,
-    itemProps(id: string): React.LiHTMLAttributes<HTMLLIElement> {
-      return {
-        draggable: true,
-        onDragStart(dragEvent) {
-          orderBeforeDrag.current = order;
-          setDraggingId(id);
-          dragEvent.dataTransfer.effectAllowed = "move";
-          dragEvent.dataTransfer.setData("text/plain", id);
-        },
-        onDragOver(dragEvent) {
-          if (!draggingId) return;
-          dragEvent.preventDefault();
-          dragEvent.dataTransfer.dropEffect = "move";
-          if (draggingId !== id) {
-            setOrder((current) =>
-              moveTo(current, draggingId, current.indexOf(id)),
-            );
-          }
-        },
-        onDrop(dragEvent) {
-          dragEvent.preventDefault();
-        },
-        onDragEnd(dragEvent) {
-          setDraggingId(null);
-          const before = orderBeforeDrag.current;
-
-          if (dragEvent.dataTransfer.dropEffect === "none") {
-            setOrder(before);
-            return;
-          }
-
-          const after = latestOrder.current;
-          if (after.join(",") !== before.join(",")) save(after);
-        },
-      };
-    },
-  };
-
-  return { orderedEntries, moveBy, drag };
+  return { orderedEntries: ordered, moveBy, drag };
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
