@@ -49,6 +49,19 @@ export function getClientIPAddress(request: Request): string | null {
   return mapped && isIP(mapped[1]) === 4 ? mapped[1] : value;
 }
 
+function parseAddress(value: string | null | undefined) {
+  const address = value?.trim().toLowerCase();
+  return address && isIP(address) ? address : null;
+}
+
+/** The visitor's address as Railway's edge, in front of the app, saw it. */
+export function getVisitorAddress(request: Request): string | null {
+  return (
+    parseAddress(request.headers.get("X-Real-IP")) ??
+    parseAddress(request.headers.get("X-Forwarded-For")?.split(",")[0])
+  );
+}
+
 export function unknownIntent() {
   requestLogger.warn("An action received an unknown intent");
   return new Response("Unknown intent", { status: 400 });

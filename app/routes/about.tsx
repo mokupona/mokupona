@@ -32,8 +32,11 @@ import {
   DialogTitle,
 } from "~/components/ui/dialog";
 import { requestLoggerContext } from "~/features/auth/middleware.server";
+import {
+  checkContactForm,
+  takeContactSlot,
+} from "~/features/forms/contact-guard.server";
 import { HoneypotField } from "~/features/forms/honeypot-field";
-import { checkHoneypot } from "~/features/forms/honeypot.server";
 import { sendTemplate } from "~/features/mail/mail.server";
 import { textFromMatches } from "~/features/site-text/meta";
 import { useText } from "~/features/site-text/site-text-context";
@@ -44,7 +47,7 @@ import {
 } from "~/features/volunteers/schema";
 import { listBoardMembers } from "~/models/board-member.server";
 import { listVolunteers } from "~/models/volunteer.server";
-import { getClientIPAddress } from "~/shared/http.server";
+import { getVisitorAddress } from "~/shared/http.server";
 import { toPerson } from "~/shared/people.server";
 import { useCateringEnabled } from "~/shared/root-data";
 
@@ -70,36 +73,42 @@ export async function action({ request, context }: Route.ActionArgs) {
   const logger = context.get(requestLoggerContext);
   const formData = await request.formData();
 
-  // a caught bot is told it worked, so it has nothing to learn from
-  const honeypot = checkHoneypot(formData);
-  if (honeypot.outcome === "trapped") {
+  const guard = checkContactForm(request, formData);
+  if (guard.outcome !== "ok") {
     logger.warn(
-      { ip: getClientIPAddress(request), reason: honeypot.reason },
-      "Blocked volunteer sign-up caught by the spam trap",
+      { ip: getVisitorAddress(request), ...guard },
+      "Stopped a volunteer sign-up that looks like a bot",
     );
-    return { status: "sent" as const };
   }
+  if (guard.outcome === "trapped") return { status: "sent" as const };
 
   const t = await getText();
   const submission = parseWithZod(formData, {
     schema: createVolunteerSignupSchema(t),
   });
+  const refuse = (message: string, status: number) =>
+    data(submission.reply({ formErrors: [message] }), { status });
+  const emailInstead = t("about.signup.failed", { email: VOLUNTEER_INBOX });
 
-  if (honeypot.outcome === "unverified") {
-    logger.info(
-      { ip: getClientIPAddress(request), reason: honeypot.reason },
-      "Rejected volunteer sign-up with an unverifiable spam-trap stamp",
-    );
-    return data(submission.reply({ formErrors: [t("site.forms.retry")] }), {
-      status: 400,
-    });
+  if (guard.outcome === "retry") {
+    return refuse(t("site.forms.retry"), guard.status);
   }
+  if (guard.outcome === "blocked") return refuse(emailInstead, 400);
 
   if (submission.status !== "success") {
     return data(submission.reply(), { status: 400 });
   }
 
   const { name, email, message } = submission.value;
+
+  const giveBack = takeContactSlot(request);
+  if (!giveBack) {
+    logger.warn(
+      { ip: getVisitorAddress(request) },
+      "Stopped a volunteer sign-up over the limit",
+    );
+    return refuse(emailInstead, 429);
+  }
 
   try {
     await sendTemplate(
@@ -110,12 +119,8 @@ export async function action({ request, context }: Route.ActionArgs) {
     );
   } catch {
     // sendTemplate has already logged the failure
-    return data(
-      submission.reply({
-        formErrors: [t("about.signup.failed", { email: VOLUNTEER_INBOX })],
-      }),
-      { status: 500 },
-    );
+    giveBack();
+    return refuse(emailInstead, 500);
   }
 
   return { status: "sent" as const };

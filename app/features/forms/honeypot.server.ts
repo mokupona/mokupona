@@ -11,7 +11,8 @@ export type HoneypotStampProblem =
   | "malformed-timestamp"
   | "bad-signature"
   | "future-timestamp"
-  | "stale-timestamp";
+  | "stale-timestamp"
+  | "too-fast";
 
 export type HoneypotVerdict =
   | { outcome: "ok" }
@@ -34,13 +35,21 @@ function sign(timestamp: string): string {
     .digest("base64url");
 }
 
-export function getHoneypotInputProps(): HoneypotInputProps {
-  const timestamp = Date.now().toString();
+export function getHoneypotInputProps(now = Date.now()): HoneypotInputProps {
+  const timestamp = now.toString();
 
   return { validFrom: `${timestamp}.${sign(timestamp)}` };
 }
 
-export function checkHoneypot(formData: FormData): HoneypotVerdict {
+export function checkHoneypot(
+  formData: FormData,
+  {
+    minAgeMs = 0,
+  }: {
+    /** Sent sooner than this after the page was loaded, it's no person. */
+    minAgeMs?: number;
+  } = {},
+): HoneypotVerdict {
   const trap = formData.get(HONEYPOT_FIELD_NAME);
 
   if (trap !== null && (typeof trap !== "string" || trap.trim() !== "")) {
@@ -85,6 +94,10 @@ export function checkHoneypot(formData: FormData): HoneypotVerdict {
 
   if (minted < now - MAX_AGE_MS) {
     return { outcome: "unverified", reason: "stale-timestamp" };
+  }
+
+  if (minAgeMs > 0 && minted > now - minAgeMs) {
+    return { outcome: "unverified", reason: "too-fast" };
   }
 
   return { outcome: "ok" };

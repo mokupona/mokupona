@@ -250,14 +250,16 @@ To do so, contact us using the contact details provided above. If the data is re
 
 ### Description and Scope of Data Processing
 
-Our website includes a contact form for catering requests. If a user takes advantage of this option, the data entered into the input mask are sent to our team by email. They are not stored on the website.
+Our website includes a form for people who want to volunteer and a contact form for catering requests. If a user takes advantage of this option, the data entered into the input mask are sent to our team by email. They are not stored on the website.
 
 These data include:
 
 1. User’s name and email address
 2. The message
-3. If the user fills them in: the date, the place and the number of guests
+3. In a catering request, if the user fills them in: the date, the place and the number of guests
 4. Date and time of contact
+
+To keep out spam, we check for each message sent whether it comes from a person. For this we use the browser identification and the IP address, which we keep for at most one day, as a code that cannot be read as an IP address. No other company is involved in this check.
 
 Alternatively, contact can be made via the provided email address. In this case, the user’s personal data transmitted with the email will be stored. No data will be disclosed to third parties other than the service providers named above. Data will be used exclusively for processing the conversation.
 
@@ -268,7 +270,7 @@ If the contact aims to conclude a contract, the additional legal basis for proce
 
 ### Purpose of Data Processing
 
-Processing personal data from the input mask or an email is solely for handling the contact request.
+Processing personal data from the input mask or an email is solely for handling the contact request. The spam check protects the forms from misuse.
 
 ### Duration of Storage
 
