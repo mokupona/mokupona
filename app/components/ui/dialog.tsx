@@ -21,7 +21,7 @@ const DialogOverlay = ({
   <DialogPrimitive.Backdrop
     ref={ref}
     className={cn(
-      "fixed inset-0 z-50 bg-[rgb(46_42_64/0.6)] transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0",
+      "bg-ink-strong/60 fixed inset-0 z-50 transition-opacity duration-400 data-ending-style:opacity-0 data-starting-style:opacity-0",
       className,
     )}
     {...props}
@@ -45,15 +45,15 @@ const DialogContent = ({
     <DialogPrimitive.Popup
       ref={ref}
       className={cn(
-        "bg-card fixed top-1/2 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col gap-5 border p-7 shadow-lg outline-hidden transition-[opacity,scale] duration-200 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
+        "bg-card ease-standard fixed top-1/2 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col gap-5 rounded-lg p-6 shadow-lg outline-hidden transition-[opacity,scale] duration-400 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 md:p-8",
         className,
       )}
       {...props}
     >
       {children}
       {showClose ? (
-        <DialogPrimitive.Close className="text-muted-foreground hover:text-foreground focus-visible:ring-ring absolute top-5 right-5 rounded-lg transition-colors focus-visible:ring-2 focus-visible:outline-hidden">
-          <XIcon className="size-4" />
+        <DialogPrimitive.Close className="text-muted-foreground hover:text-foreground focus-visible:ring-ring absolute top-4 right-4 rounded-sm p-1.5 transition-colors focus-visible:ring-2 focus-visible:outline-hidden">
+          <XIcon className="size-5" />
           <CloseLabel />
         </DialogPrimitive.Close>
       ) : null}
@@ -74,7 +74,7 @@ const DialogTitle = ({
 }: DialogPrimitive.Title.Props) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn("text-2xl font-light tracking-tight", className)}
+    className={cn("text-2xl tracking-tight", className)}
     {...props}
   />
 );

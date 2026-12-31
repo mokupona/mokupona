@@ -3,7 +3,7 @@ import { Link } from "react-router";
 
 import {
   Eyebrow,
-  Glow,
+  GlyphTrio,
   segmentGroupClassName,
   segmentVariants,
 } from "./section";
@@ -37,37 +37,25 @@ export function AuthShell({
   };
 
   return (
-    <div className="flex grow flex-col md:flex-row">
-      <div className="relative hidden flex-col justify-center overflow-hidden border-r p-12 md:flex md:w-1/2">
-        <Glow className="-top-30 -right-24 size-80" />
-        <div className="relative flex flex-col gap-4">
+    <div className="grid grow gap-4 px-3 pt-3 pb-12 md:grid-cols-2 md:gap-8 md:px-4 md:pb-16">
+      <div className="tone-sage rounded-page flex flex-col justify-between gap-6 p-6 md:p-12">
+        <GlyphTrio words={["tomo", "jan", "moku"]} />
+        <div className="flex flex-col gap-2 md:gap-4">
           <Eyebrow variant="kicker" tone="light">
             {brand.eyebrow}
           </Eyebrow>
-          <h2 className="text-4xl leading-tight font-light tracking-tight">
+          <h2 className="text-3xl leading-[1.05] tracking-tight md:text-5xl">
             {brand.heading}
           </h2>
           {brand.body ? (
-            <p className="text-muted-foreground max-w-md font-light">
+            <p className="text-muted-foreground max-w-md text-lg max-md:hidden">
               {brand.body}
             </p>
           ) : null}
         </div>
       </div>
 
-      <div className="relative flex flex-col overflow-hidden border-b px-6 pt-6 pb-7 md:hidden">
-        <Glow className="-top-24 -right-16 size-56" />
-        <div className="relative flex flex-col gap-2">
-          <Eyebrow variant="kicker" tone="light" className="text-xs">
-            {brand.eyebrow}
-          </Eyebrow>
-          <h1 className="text-3xl leading-tight font-light tracking-tight">
-            {brand.heading}
-          </h1>
-        </div>
-      </div>
-
-      <div className="flex flex-col px-6 py-6 md:w-1/2 md:justify-center md:px-20 md:py-16">
+      <div className="flex flex-col px-3 py-4 md:justify-center md:px-10 md:py-16">
         <div className="mx-auto flex w-full max-w-md flex-col gap-4 md:gap-5">
           {mode ? <ModeToggle mode={mode} search={search} /> : null}
           {children}

@@ -17,6 +17,8 @@ type ImageInputProps = {
   width: number;
   height: number;
   fit?: ImageFit;
+  /** Called when the file can't be loaded, e.g. it was deleted. */
+  onBroken?: () => void;
 };
 
 type ImageProps = Omit<ComponentProps<"img">, "width" | "height" | "src"> &
@@ -31,14 +33,36 @@ export function OptimizedImage({
   style,
   alt,
   loading = "eager",
+  onBroken,
   ...props
 }: ImageProps) {
   const config = useImageConfig();
   const imgRef = useRef<HTMLImageElement>(null);
   const [loaded, setLoaded] = useState(false);
+  // a failed photo stays out of sight, broken-image icon and alt text scrap
+  // included; the placeholder keeps its place
+  const [broken, setBroken] = useState(false);
+  const onBrokenRef = useRef(onBroken);
+  useEffect(() => {
+    onBrokenRef.current = onBroken;
+  });
 
   useEffect(() => {
-    if (imgRef.current?.complete) setLoaded(true);
+    const img = imgRef.current;
+    if (!img?.complete) return;
+    setLoaded(true);
+    // it finished before the page was hydrated, so a failure went unheard;
+    // decode() tells a missing file from one that reports no size
+    if (img.naturalWidth > 0 || typeof img.decode !== "function") return;
+    let live = true;
+    img.decode().catch(() => {
+      if (!live) return;
+      setBroken(true);
+      onBrokenRef.current?.();
+    });
+    return () => {
+      live = false;
+    };
   }, []);
 
   const aspect = width / height;
@@ -83,7 +107,13 @@ export function OptimizedImage({
           <div aria-hidden className="absolute inset-0 backdrop-blur-2xl" />
         </>
       ) : (
-        <div aria-hidden className="bg-primary/10 absolute inset-0" />
+        <div
+          aria-hidden
+          className={cn(
+            "absolute inset-0",
+            src && !loaded && !broken ? "shimmer" : "bg-blush",
+          )}
+        />
       )}
       {src ? (
         <>
@@ -96,10 +126,14 @@ export function OptimizedImage({
             alt={alt}
             loading={loading}
             onLoad={() => setLoaded(true)}
+            onError={() => {
+              setBroken(true);
+              onBroken?.();
+            }}
             className={cn(
               fill,
-              "transition-opacity duration-300",
-              loaded ? "opacity-100" : "opacity-0",
+              "transition-opacity duration-900 ease-out",
+              loaded && !broken ? "opacity-100" : "opacity-0",
             )}
             style={framing}
             {...props}

@@ -80,18 +80,16 @@ function PersonCard({
       </div>
 
       <div className="flex flex-col gap-0.5">
-        <h3 className="text-base leading-tight font-light md:text-lg">
-          {person.name}
-        </h3>
+        <h3 className="text-lg leading-tight md:text-xl">{person.name}</h3>
         {person.subtitle ? (
-          <p className="text-muted-foreground text-xs md:text-sm">
+          <p className="text-muted-foreground text-sm md:text-base">
             {person.subtitle}
           </p>
         ) : null}
         {showBio && person.bioHtml ? (
           <MarkdownText
             html={person.bioHtml}
-            className="text-foreground/80 mt-2 space-y-2 text-sm font-light"
+            className="text-foreground/80 mt-2 space-y-2 text-sm"
           />
         ) : null}
       </div>
@@ -110,7 +108,7 @@ function PortraitPlaceholder({ name }: { name: string }) {
 
   return (
     <div
-      className="bg-sage/40 text-ink/60 flex aspect-square items-center justify-center text-3xl font-light"
+      className="bg-sage text-ink-strong font-heading flex aspect-square items-center justify-center text-4xl font-semibold"
       aria-hidden="true"
     >
       {initials}

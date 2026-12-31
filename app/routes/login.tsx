@@ -130,7 +130,7 @@ export default function LoginPage({
 
   return (
     <AuthShell mode="login" search={searchParams.toString()}>
-      <h1 className="mt-1 text-3xl leading-tight font-light tracking-tight">
+      <h1 className="mt-1 text-3xl leading-tight tracking-tight">
         {t("auth.login.title")}
       </h1>
 
@@ -183,7 +183,7 @@ export default function LoginPage({
             </Label>
             <Link
               to="/forgot-password"
-              className="text-primary font-semibold hover:underline"
+              className="text-primary text-sm font-semibold hover:underline"
             >
               {t("auth.login.forgot")}
             </Link>

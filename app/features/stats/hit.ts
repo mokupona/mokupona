@@ -64,9 +64,10 @@ const COUNTED_PAGES: [RegExp, (match: RegExpMatchArray) => string][] = [
     ([, id]) => `/events/${id}/gallery`,
   ],
   [
-    /^\/(gallery|about|musi|privacy|impressum|login|join|forgot-password|reset-password|check-your-inbox|verify-email|me)$/,
+    /^\/(gallery|catering|about|musi|privacy|impressum|login|join|forgot-password|reset-password|check-your-inbox|verify-email|me)$/,
     ([path]) => path,
   ],
+  [/^\/catering\/gallery\/(?:apero|tavolata|served)$/, ([path]) => path],
   [new RegExp(`^/invite/${ID}$`), () => "/invite"],
 ];
 

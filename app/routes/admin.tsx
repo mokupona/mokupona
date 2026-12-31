@@ -18,8 +18,7 @@ import { countUsers } from "~/models/user.server";
 import { countVolunteers } from "~/models/volunteer.server";
 import type { RouteHandle } from "~/root";
 
-// admin text sits in cards and tables, so no halo behind it
-export const handle: RouteHandle = { textHalo: false };
+export const handle: RouteHandle = { adminChrome: true };
 
 export const middleware: Route.MiddlewareFunction[] = [
   requireResolvedUserRoleMiddleware(ADMIN_ROLE_NAMES),
@@ -67,17 +66,25 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
   const wide = wideLayoutOf(useMatches());
 
   return (
-    <>
-      <AdminTabs counts={loaderData.counts} isAdmin={loaderData.isAdmin} />
+    <div className={cn("grow", wide !== "full" && "lg:flex lg:gap-2")}>
+      <AdminTabs
+        counts={loaderData.counts}
+        isAdmin={loaderData.isAdmin}
+        bar={wide === "full"}
+      />
       <PageContainer
         className={cn(
-          "grow pt-7 pb-20",
-          wide === "full" ? "max-w-none md:px-6" : wide && "max-w-7xl",
+          "min-w-0 grow pt-4 pb-20 lg:pt-6",
+          wide === "full"
+            ? "max-w-none md:px-6"
+            : wide
+              ? "max-w-7xl"
+              : "max-w-5xl",
         )}
       >
         <Outlet />
       </PageContainer>
-    </>
+    </div>
   );
 }
 

@@ -160,7 +160,7 @@ function CoverPreview({
           next event
         </Badge>
       </div>
-      <p className="line-clamp-2 text-xl leading-tight font-light tracking-tight">
+      <p className="line-clamp-2 text-xl leading-tight tracking-tight">
         {title?.trim() || (
           <span className="text-muted-foreground">Event title</span>
         )}

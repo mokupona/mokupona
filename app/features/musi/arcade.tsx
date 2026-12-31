@@ -19,7 +19,7 @@ import { type Sticker, stickerLayout } from "./stickers";
 import { RichText } from "~/features/site-text/rich-text";
 import { useText } from "~/features/site-text/site-text-context";
 import rowsData from "~/features/sitelen/rows.json";
-import { PaperPatterns, useSprite } from "~/features/sitelen/sitelen-backdrop";
+import { PaperPatterns, useSprite } from "~/features/sitelen/sprite";
 import { cn } from "~/lib/utils";
 
 const WORD_SPRITE = "/sitelen/sprite.svg";

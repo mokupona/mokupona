@@ -162,14 +162,14 @@ function EventCard({ event }: { event: Event }) {
         image={event.image}
         alt=""
         sizes="160px"
-        className="w-40 shrink-0 rounded-lg border"
+        className="w-24 shrink-0 self-start rounded-md md:w-40"
       />
 
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div>
           <p
             className={cn(
-              "text-xs font-semibold tracking-wide",
+              "text-xs font-semibold",
               event.past ? "text-muted-foreground" : "text-accent-light",
             )}
           >
@@ -183,7 +183,7 @@ function EventCard({ event }: { event: Event }) {
                 the action row sits above it via `relative` */}
             <Link
               to={event.id}
-              className="focus-visible:after:ring-ring min-w-0 truncate after:absolute after:inset-0 focus-visible:after:ring-2 after:focus-visible:outline-hidden"
+              className="focus-visible:after:ring-ring min-w-0 after:absolute after:inset-0 focus-visible:after:ring-2 after:focus-visible:outline-hidden md:truncate"
             >
               {event.title}
             </Link>

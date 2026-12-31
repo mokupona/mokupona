@@ -9,6 +9,7 @@ export const siteTexts = defineTexts("site", {
 
   "nav.events": { label: "Events link", default: "events" },
   "nav.gallery": { label: "Gallery link", default: "gallery" },
+  "nav.catering": { label: "Catering link", default: "catering" },
   "nav.about": { label: "About link", default: "about" },
   "nav.instagram": { label: "Instagram link", default: "instagram" },
   "nav.admin": {
@@ -48,6 +49,29 @@ export const siteTexts = defineTexts("site", {
     label: "Impressum link",
     default: "impressum",
     hint: "In the footer and the phone menu.",
+  },
+
+  "cookies.text": {
+    label: "Cookie notice",
+    default:
+      "we only use technical cookies, the ones this site needs to work. nothing for ads, nothing to follow you around.",
+    kind: "paragraph",
+    hint: "In the box at the bottom of the page until someone presses the button. Only true as long as the site sets nothing but technical cookies.",
+  },
+  "cookies.acknowledge": { label: "Cookie notice: button", default: "got it" },
+  "cookies.privacy": {
+    label: "Cookie notice: privacy policy button",
+    default: "privacy policy",
+  },
+  "cookies.label": {
+    label: "Cookie notice: name (read out)",
+    default: "Cookies",
+  },
+
+  "staging.banner": {
+    label: "Yellow stripe on staging",
+    default: "staging: our test site, not the real one",
+    hint: "Only shows on the staging sites, never on mokupona.ch.",
   },
 
   "headings.ourVision": {
@@ -113,6 +137,10 @@ export const siteTexts = defineTexts("site", {
     label: "Photo in the slider (read out)",
     default: "slide",
   },
+  "a11y.loading": {
+    label: "While a page loads (read out)",
+    default: "Loading",
+  },
   "a11y.closeDialog": {
     label: "Close button of pop-ups (read out)",
     default: "Close",
@@ -120,12 +148,26 @@ export const siteTexts = defineTexts("site", {
 
   "error.notFoundHeading": {
     label: "Page not found: heading",
-    default: "404 Not Found",
+    default: "this page isn't on the menu",
   },
   "error.notFoundMessage": {
     label: "Page not found: message",
-    default: "Not found",
+    default:
+      "we looked under the tables and in the pantry, but there's nothing here. the link may be old, or have a typo in it.",
+    kind: "paragraph",
     optional: true,
+  },
+  "error.notFoundEvents": {
+    label: "Page not found: button to the events",
+    default: "see our next dinners",
+  },
+  "error.notFoundHome": {
+    label: "Page not found: link to the start page",
+    default: "back to the start",
+  },
+  "error.notFoundTitle": {
+    label: "Page not found: browser tab title",
+    default: "Page not found",
   },
   "error.forbiddenHeading": {
     label: "No access: heading",

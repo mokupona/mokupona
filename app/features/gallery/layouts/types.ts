@@ -17,4 +17,6 @@ export interface GalleryLayoutProps {
   variant?: GalleryLayoutVariant;
   /** offer each photo's full-size file in the viewer (the guest albums) */
   showFullSize?: boolean;
+  /** round corners instead of torn paper edges (the catering galleries) */
+  rounded?: boolean;
 }

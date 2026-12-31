@@ -208,7 +208,7 @@ export default function EventPage({ loaderData }: Route.ComponentProps) {
 
 function DraftBanner() {
   return (
-    <div className="border-primary bg-primary/10 flex flex-col gap-3 border p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="border-primary bg-primary/10 flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-start gap-3">
         <EyeOffIcon className="text-primary mt-0.5 size-5 shrink-0" />
         <div>

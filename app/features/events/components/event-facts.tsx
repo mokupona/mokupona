@@ -14,7 +14,7 @@ export function EventDateHeading({ date }: { date: SerializableDate }) {
   const eventDate = new Date(date);
 
   return (
-    <span className="text-primary flex items-center gap-2 text-sm font-semibold">
+    <span className="text-primary flex items-center gap-2 text-base font-semibold">
       <CalendarIcon className="size-4" />
       <time dateTime={eventDate.toISOString()} suppressHydrationWarning>
         {formatEventDateLine(eventDate, "long")}

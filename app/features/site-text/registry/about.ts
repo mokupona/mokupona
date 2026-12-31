@@ -87,6 +87,27 @@ export const aboutTexts = defineTexts("about", {
     hint: PARAGRAPHS_HINT,
   },
 
+  "catering.eyebrow": {
+    label: "“Cooking for others” small heading",
+    default: "cooking for others",
+  },
+  "catering.headline": {
+    label: "“Cooking for others” headline",
+    default: "we'll bring the dinner to you, too",
+  },
+  "catering.body": {
+    label: "“Cooking for others” text",
+    default:
+      "our own dinners aren't the only place we cook. we also cater for teams, associations and private parties, with the same idea behind it: a menu built around a topic, and a story with every course.",
+    kind: "paragraph",
+    hint: PARAGRAPHS_HINT,
+  },
+  "catering.link": {
+    label: "“Cooking for others” link",
+    default: "see catering & events →",
+    hint: "Leads to the catering page.",
+  },
+
   "team.heading": {
     label: "“Meet the team” heading",
     default: "meet the team",

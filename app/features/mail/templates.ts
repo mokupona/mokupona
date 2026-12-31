@@ -367,6 +367,49 @@ export const mailTemplates = {
       ],
       options(t),
     ),
+
+  cateringRequest: (
+    {
+      name,
+      email,
+      date,
+      place,
+      guests,
+      message,
+    }: {
+      name: string;
+      email: string;
+      date?: string;
+      place?: string;
+      guests?: string;
+      message: string;
+    },
+    t: Text,
+  ) => {
+    const rows: [string, string | undefined][] = [
+      [t("emails.catering.date"), date],
+      [t("emails.catering.place"), place],
+      [t("emails.catering.guests"), guests],
+    ];
+    const given = rows.filter((row): row is [string, string] =>
+      Boolean(row[1]),
+    );
+    return compose(
+      t("emails.catering.subject", { name }).replace(/\s+/g, " ").trim(),
+      [
+        paragraph(t("emails.catering.body", { name, email })),
+        ...(given.length > 0
+          ? [details(t("emails.catering.details"), given)]
+          : []),
+        ...message
+          .split(/\n\s*\n/)
+          .filter((part) => part.trim())
+          .map(paragraph),
+        note(t("emails.catering.note")),
+      ],
+      options(t),
+    );
+  },
 } satisfies Record<string, (props: never, t: Text) => MailBody>;
 
 type MailTemplates = typeof mailTemplates;

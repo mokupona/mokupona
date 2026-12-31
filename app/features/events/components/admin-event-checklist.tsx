@@ -101,7 +101,7 @@ function ChecklistSection({
     <section aria-labelledby={headingId} className="flex flex-col gap-2">
       <h3
         id={headingId}
-        className="flex items-baseline justify-between gap-2 border-b pb-1.5 text-sm font-semibold tracking-wide uppercase"
+        className="flex items-baseline justify-between gap-2 border-b pb-1.5 text-sm font-semibold"
       >
         {label}
         {items.length > 0 ? (

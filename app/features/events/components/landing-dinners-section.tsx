@@ -1,6 +1,11 @@
 import type { EventCardModel } from "../view-models";
 
-import { FeaturedEventCard, CompactEventCard } from "./event-card";
+import {
+  CompactEventCard,
+  DinnerPanel,
+  EventGrid,
+  FeaturedEventCard,
+} from "./event-card";
 
 import {
   PageContainer,
@@ -32,40 +37,44 @@ export function LandingDinnersSection({
   const nextDinner = upcoming.at(0);
 
   return (
-    <PageContainer as="section" className="pt-14 pb-20 md:pt-20 md:pb-28">
-      <SectionDivider className="mb-5" handwritten="nextDinner" />
-
-      {nextDinner ? (
-        <div className="mb-14 md:mb-20">
+    <section className="pb-16 md:pb-24">
+      <DinnerPanel>
+        <SectionDivider className="mb-6" handwritten="nextDinner" />
+        {nextDinner ? (
           <FeaturedEventCard event={nextDinner} showFacts={false} />
-        </div>
-      ) : (
-        <p className="text-muted-foreground mb-14 max-w-md text-base font-light md:mb-20 md:text-lg">
-          {t("landing.dinners.empty")}
-        </p>
-      )}
+        ) : (
+          <p className="text-muted-foreground max-w-md text-lg">
+            {t("landing.dinners.empty")}
+          </p>
+        )}
+      </DinnerPanel>
 
-      {past.length > 0 ? (
-        <>
-          <SectionDivider className="mb-5" handwritten="pastDinners" />
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
-            {past.map((event) => (
-              <CompactEventCard key={event.id} event={event} />
-            ))}
-            {hasMore ? <SeeMoreTile /> : null}
+      <PageContainer as="div">
+        {past.length > 0 ? (
+          <>
+            <SectionDivider
+              className="mt-14 mb-6 md:mt-20"
+              handwritten="pastDinners"
+            />
+            <EventGrid>
+              {past.map((event) => (
+                <CompactEventCard key={event.id} event={event} />
+              ))}
+              {hasMore ? <SeeMoreTile /> : null}
+            </EventGrid>
+          </>
+        ) : null}
+
+        {/* The tile already leads to /events, so the link would only repeat it. */}
+        {!hasMore && (past.length > 0 || nextDinner) ? (
+          <div className="mt-10 flex justify-center md:mt-14">
+            <SecondaryCTA to="/events">
+              {t("landing.dinners.seeAll")}
+            </SecondaryCTA>
           </div>
-        </>
-      ) : null}
-
-      {/* The tile already leads to /events, so the link would only repeat it. */}
-      {!hasMore && (past.length > 0 || nextDinner) ? (
-        <div className="mt-10 flex justify-center md:mt-14">
-          <SecondaryCTA to="/events">
-            {t("landing.dinners.seeAll")}
-          </SecondaryCTA>
-        </div>
-      ) : null}
-    </PageContainer>
+        ) : null}
+      </PageContainer>
+    </section>
   );
 }
 

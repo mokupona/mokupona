@@ -1,4 +1,4 @@
-import { ChevronRightIcon, XIcon } from "lucide-react";
+import { MenuIcon, XIcon } from "lucide-react";
 import {
   useEffect,
   useRef,
@@ -10,14 +10,15 @@ import {
 import { Form, Link, useLocation } from "react-router";
 
 import { BrandLockup } from "./brand-lockup";
-import { Glow } from "./section";
 
 import { InstagramIcon } from "~/components/icons";
 import { ADMIN_ROLE_NAMES } from "~/features/auth/roles";
 import { useText } from "~/features/site-text/site-text-context";
 import type { Text } from "~/features/site-text/text";
+import { Glyph, type GlyphWord } from "~/features/sitelen/sprite";
 import { useOptionalUser } from "~/hooks/useOptionalUser";
 import { cn } from "~/lib/utils";
+import { useCateringEnabled } from "~/shared/root-data";
 
 const INSTAGRAM_URL = "https://instagram.com/mokupona";
 
@@ -26,6 +27,8 @@ type NavItem =
       kind: "link";
       label: string;
       to: string;
+      /** the toki pona word that stands beside it in the phone menu */
+      glyph: GlyphWord;
       isActive: (pathname: string) => boolean;
       prefetch?: "intent";
     }
@@ -35,10 +38,12 @@ type NavItem =
 function buildNavItems({
   loggedIn,
   isModerator,
+  cateringEnabled,
   t,
 }: {
   loggedIn: boolean;
   isModerator: boolean;
+  cateringEnabled: boolean;
   t: Text;
 }): NavItem[] {
   const items: NavItem[] = [
@@ -46,6 +51,7 @@ function buildNavItems({
       kind: "link",
       label: t("site.nav.events"),
       to: "/events",
+      glyph: "moku",
       // an event's album belongs to the gallery tab, not this one
       isActive: (pathname) =>
         pathname.startsWith("/events") && !pathname.endsWith("/gallery"),
@@ -54,16 +60,29 @@ function buildNavItems({
       kind: "link",
       label: t("site.nav.gallery"),
       to: "/gallery",
+      glyph: "sitelen",
       // per-event albums live under /events/:id/gallery, so also light up
       // this tab when the reader is inside one
       isActive: (pathname) =>
         pathname.startsWith("/gallery") ||
         (pathname.startsWith("/events") && pathname.endsWith("/gallery")),
     },
+    ...(cateringEnabled
+      ? [
+          {
+            kind: "link" as const,
+            label: t("site.nav.catering"),
+            to: "/catering",
+            glyph: "poki" as const,
+            isActive: (pathname: string) => pathname.startsWith("/catering"),
+          },
+        ]
+      : []),
     {
       kind: "link",
       label: t("site.nav.about"),
       to: "/about",
+      glyph: "jan",
       isActive: (pathname) => pathname.startsWith("/about"),
     },
     { kind: "instagram" },
@@ -74,6 +93,7 @@ function buildNavItems({
       kind: "link",
       label: t("site.nav.admin"),
       to: "/admin",
+      glyph: "ilo",
       prefetch: "intent",
       isActive: (pathname) => pathname.startsWith("/admin"),
     });
@@ -85,6 +105,7 @@ function buildNavItems({
         kind: "link",
         label: t("site.nav.account"),
         to: "/me",
+        glyph: "pilin",
         isActive: (pathname) => pathname === "/me",
       },
       { kind: "logout" },
@@ -95,13 +116,19 @@ function buildNavItems({
 }
 
 /**
- * `hideAtTop`: the page opens without a header. It's fixed, on solid paper,
+ * `hideAtTop`: the page opens without a header. It's fixed,
  * and slides down with the scroll — one px per px from the very first one,
  * fully in once the page has scrolled its height, and back up the same way.
  * Keyboard focus inside it shows it outright. Decoration behind the page —
  * the landing page's glyphs — passes under it.
  */
-export function SiteNav({ hideAtTop = false }: { hideAtTop?: boolean }) {
+export function SiteNav({
+  hideAtTop = false,
+  sticky = true,
+}: {
+  hideAtTop?: boolean;
+  sticky?: boolean;
+}) {
   const optionalUser = useOptionalUser();
   const t = useText();
   const navRef = useRef<HTMLElement>(null);
@@ -114,7 +141,12 @@ export function SiteNav({ hideAtTop = false }: { hideAtTop?: boolean }) {
     optionalUser?.role.name ?? "",
   );
 
-  const navItems = buildNavItems({ loggedIn, isModerator, t });
+  const navItems = buildNavItems({
+    loggedIn,
+    isModerator,
+    cateringEnabled: useCateringEnabled(),
+    t,
+  });
 
   useEffect(() => {
     setMenuOpen(false);
@@ -122,8 +154,10 @@ export function SiteNav({ hideAtTop = false }: { hideAtTop?: boolean }) {
 
   const sectionLinkClasses = (active: boolean) =>
     cn(
-      "hover:text-foreground pb-1",
-      active && "text-foreground border-b border-primary",
+      "focus-visible:outline-ring flex h-10 items-center rounded-full px-4 transition-colors focus-visible:outline-2",
+      active
+        ? "bg-blush text-primary"
+        : "hover:bg-foreground/5 hover:text-foreground",
     );
 
   return (
@@ -135,17 +169,19 @@ export function SiteNav({ hideAtTop = false }: { hideAtTop?: boolean }) {
         // until hydration places it, a hideAtTop header starts out of sight
         data-hidden={hideAtTop ? "" : undefined}
         className={cn(
-          // solid paper: the glyph wallpaper passes behind the header
-          "bg-background relative border-b",
+          // a white bar floating over the page; it stays in reach on scroll,
+          // except in the admin area, whose own menu takes that spot
+          "z-40 px-3 pt-3 md:px-4",
+          !hideAtTop && (sticky ? "sticky top-(--top-bar)" : "relative"),
           // --nav-offset is set from the scroll position by useScrollReveal
           hideAtTop &&
-            "fixed inset-x-0 top-0 z-40 [translate:0_var(--nav-offset,-100%)] focus-within:[translate:0_0] data-hidden:pointer-events-none data-hidden:focus-within:pointer-events-auto",
+            "fixed inset-x-0 top-(--top-bar) [translate:0_var(--nav-offset,-100%)] focus-within:[translate:0_0] data-hidden:pointer-events-none data-hidden:focus-within:pointer-events-auto",
         )}
       >
-        <div className="flex h-16 items-center justify-between px-10 max-md:hidden">
+        <div className="bg-card rounded-page flex h-16 items-center justify-between pr-3 pl-6 shadow-sm max-md:hidden">
           <BrandLockup to="/" showWordmark={false} logoClassName="size-11" />
 
-          <div className="text-foreground/80 flex items-center gap-7 text-sm">
+          <div className="text-foreground/85 flex items-center gap-1 text-[0.95rem] font-semibold">
             {navItems.map((item) => {
               switch (item.kind) {
                 case "link":
@@ -168,7 +204,7 @@ export function SiteNav({ hideAtTop = false }: { hideAtTop?: boolean }) {
                       href={INSTAGRAM_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="hover:text-foreground"
+                      className="hover:bg-foreground/5 hover:text-foreground focus-visible:outline-ring flex size-10 items-center justify-center rounded-full transition-colors focus-visible:outline-2"
                     >
                       <InstagramIcon className="size-5" />
                       <span className="sr-only">{t("site.nav.instagram")}</span>
@@ -187,17 +223,16 @@ export function SiteNav({ hideAtTop = false }: { hideAtTop?: boolean }) {
           </div>
         </div>
 
-        <div className="flex h-14 items-center justify-between px-5 md:hidden">
+        <div className="bg-card flex h-14 items-center justify-between rounded-[20px] pr-2 pl-4 shadow-sm md:hidden">
           <BrandLockup to="/" showWordmark={false} logoClassName="size-10" />
           <button
             type="button"
             aria-label={t("site.nav.openMenu")}
             aria-expanded={menuOpen}
-            className="flex flex-col gap-1 py-2"
+            className="focus-visible:outline-ring flex size-11 items-center justify-center rounded-md focus-visible:outline-2"
             onClick={() => setMenuOpen(true)}
           >
-            <span className="bg-foreground/80 h-0.5 w-5" />
-            <span className="bg-foreground/80 h-0.5 w-5" />
+            <MenuIcon className="size-6" />
           </button>
         </div>
       </nav>
@@ -252,30 +287,30 @@ function MobileMenu({
   const t = useText();
 
   return (
-    <div className="bg-background fixed inset-0 z-50 flex flex-col overflow-hidden md:hidden">
-      <Glow strong className="-top-10 -right-10 size-72" />
-
-      <div className="relative border-b">
-        <div className="flex h-14 items-center justify-between px-5">
-          <BrandLockup to="/" showWordmark={false} logoClassName="size-10" />
-          <button
-            type="button"
-            aria-label={t("site.nav.closeMenu")}
-            className="p-2"
-            onClick={closeMenu}
-          >
-            <XIcon className="size-5" />
-          </button>
-        </div>
+    <div className="tone-ink animate-menu-in fixed inset-0 z-50 flex flex-col overflow-y-auto md:hidden">
+      <div className="flex h-14 shrink-0 items-center justify-end pt-3 pr-5">
+        <button
+          type="button"
+          aria-label={t("site.nav.closeMenu")}
+          className="focus-visible:outline-ring flex size-11 items-center justify-center rounded-md focus-visible:outline-2"
+          onClick={closeMenu}
+        >
+          <XIcon className="size-6" />
+        </button>
       </div>
 
-      <div className="relative flex flex-1 flex-col overflow-y-auto px-5 pt-10 pb-8">
-        <div className="flex flex-col">
-          {navItems.map((item) => {
+      <div className="flex flex-1 flex-col px-5 pt-4 pb-8">
+        <div className="flex flex-col gap-1">
+          {navItems.map((item, index) => {
             switch (item.kind) {
               case "link":
                 return (
                   <MobileMenuLink key={item.label} to={item.to}>
+                    <Glyph
+                      word={item.glyph}
+                      delay={150 + index * 110}
+                      className="size-14 shrink-0"
+                    />
                     {item.label}
                   </MobileMenuLink>
                 );
@@ -285,6 +320,11 @@ function MobileMenu({
                 return (
                   <Form key="logout" action="/logout" method="POST">
                     <MobileMenuLink as="button" className="w-full text-left">
+                      <Glyph
+                        word="tawa"
+                        delay={150 + index * 110}
+                        className="size-14 shrink-0"
+                      />
                       {t("site.nav.logout")}
                     </MobileMenuLink>
                   </Form>
@@ -293,15 +333,24 @@ function MobileMenu({
           })}
         </div>
 
-        <div className="mt-auto flex flex-col gap-4 pt-9">
-          <div className="text-foreground/80 flex gap-6 text-sm">
-            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
+        <div className="mt-auto flex flex-col gap-3 pt-10">
+          <div className="text-muted-foreground flex flex-wrap gap-x-6 text-base">
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="py-2"
+            >
               {t("site.nav.instagram")}
             </a>
-            <Link to="/privacy">{t("site.footer.privacy")}</Link>
-            <Link to="/impressum">{t("site.footer.impressum")}</Link>
+            <Link to="/privacy" className="py-2">
+              {t("site.footer.privacy")}
+            </Link>
+            <Link to="/impressum" className="py-2">
+              {t("site.footer.impressum")}
+            </Link>
           </div>
-          <span className="text-muted-foreground text-xs">
+          <span className="text-muted-foreground text-sm">
             {t("site.footer.tagline")}
           </span>
         </div>
@@ -324,13 +373,12 @@ function MobileMenuLink(props: MobileMenuLinkProps) {
   return (
     <Component
       className={cn(
-        "flex items-center justify-between border-b py-4 text-xl tracking-tight",
+        "font-heading focus-visible:outline-ring flex items-center gap-4 rounded-md py-1 text-4xl font-semibold tracking-tight focus-visible:outline-2",
         className,
       )}
       {...rest}
     >
       {children}
-      <ChevronRightIcon className="text-primary size-5" />
     </Component>
   );
 }

@@ -152,7 +152,7 @@ function NextEventCard({ event }: { event: NextEvent }) {
         image={event.image}
         alt=""
         sizes="160px"
-        className="w-40 shrink-0 rounded-lg border"
+        className="w-24 shrink-0 self-start rounded-md md:w-40"
       />
 
       <div className="flex min-w-0 flex-1 flex-col gap-3">
@@ -160,7 +160,9 @@ function NextEventCard({ event }: { event: NextEvent }) {
           <Eyebrow variant="tracked" tone="label">
             Next event
           </Eyebrow>
-          <h2 className="mt-1 truncate text-lg font-semibold">{event.title}</h2>
+          <h2 className="mt-1 text-lg font-semibold md:truncate">
+            {event.title}
+          </h2>
           <p className="text-muted-foreground mt-1 text-sm">
             <time dateTime={date.toISOString()} suppressHydrationWarning>
               {formatAdminDateLine(date)}

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 
 import { formatEventMonthYear } from "../date-format";
@@ -11,11 +12,32 @@ import {
 } from "./event-facts";
 
 import { CoverImage } from "~/components/cover-image";
-import { SecondaryCTA } from "~/components/section";
+import { PageContainer, SecondaryCTA } from "~/components/section";
 import { Badge } from "~/components/ui/badge";
 import { buttonVariants } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
 import { useText } from "~/features/site-text/site-text-context";
+
+/** The band of sage paper the next dinner is laid out on. */
+export function DinnerPanel({ children }: { children: ReactNode }) {
+  return (
+    <div className="px-3 md:px-4">
+      <div className="tone-sage rounded-page">
+        <PageContainer as="div" className="py-9 max-md:px-5 md:py-14">
+          {children}
+        </PageContainer>
+      </div>
+    </div>
+  );
+}
+
+export function EventGrid({ children }: { children: ReactNode }) {
+  return (
+    <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6 md:gap-y-10 lg:grid-cols-4">
+      {children}
+    </div>
+  );
+}
 
 export function FeaturedEventCard({
   event,
@@ -30,9 +52,9 @@ export function FeaturedEventCard({
   const t = useText();
 
   return (
-    // No panel: the photograph and the type sit straight on the paper, and
-    // the column gap does the separating a card fill used to do.
-    <article className="flex flex-col gap-6 lg:flex-row lg:gap-10">
+    // No card: the photograph and the type sit straight on the panel
+    // (DinnerPanel), and the column gap does the separating.
+    <article className="flex flex-col gap-6 lg:flex-row lg:gap-12">
       <div className="paper-photo lg:w-3/5 lg:shrink-0">
         <CoverImage
           image={event.image}
@@ -50,24 +72,19 @@ export function FeaturedEventCard({
         ) : null}
       </div>
 
-      {/* one halo for the whole text column, like the landing page's other
-          text blocks, rather than a patch per line */}
-      <div
-        data-halo
-        className="flex min-w-0 flex-1 flex-col justify-center gap-4"
-      >
+      <div className="flex min-w-0 flex-1 flex-col justify-center gap-4">
         <EventDateHeading date={event.date} />
 
-        <h2 className="line-clamp-2 text-2xl leading-tight font-light tracking-tight lg:text-3xl">
+        <h2 className="line-clamp-3 text-3xl leading-[1.08] tracking-tight lg:text-[2.6rem]">
           {event.title}
         </h2>
 
-        <p className="text-muted-foreground line-clamp-3 text-sm font-light lg:line-clamp-2 lg:text-base">
+        <p className="text-muted-foreground line-clamp-3 text-base lg:text-lg">
           {event.description}
         </p>
 
         {showFacts ? (
-          <div className="text-muted-foreground flex flex-wrap gap-4 border-y py-3 text-sm md:gap-6">
+          <div className="text-muted-foreground flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
             <EventLocationFact addressLine={event.addressLine} />
             <EventPriceFact price={event.price} />
             <EventSeatsFact
@@ -108,7 +125,7 @@ export function CompactEventCard({ event }: { event: EventCardModel }) {
   return (
     <Link
       to={hasGallery ? `/events/${event.id}/gallery` : `/events/${event.id}`}
-      className="group flex flex-col gap-2"
+      className="group focus-visible:outline-ring flex flex-col gap-2 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4"
     >
       {/* torn paper like the rest of the photos; it stays put on hover, the
           title's underline is the hover cue */}
@@ -120,7 +137,7 @@ export function CompactEventCard({ event }: { event: EventCardModel }) {
           className="w-full"
         />
       </div>
-      <span className="text-muted-foreground flex items-center gap-2 text-xs">
+      <span className="text-muted-foreground flex items-center gap-2 text-sm">
         <time dateTime={eventDate.toISOString()} suppressHydrationWarning>
           {formatEventMonthYear(eventDate)}
         </time>
@@ -136,9 +153,9 @@ export function CompactEventCard({ event }: { event: EventCardModel }) {
           </span>
         ) : null}
       </span>
-      <h4 className="text-base font-light group-hover:underline md:text-lg">
+      <h3 className="text-lg leading-tight decoration-2 underline-offset-4 group-hover:underline md:text-xl">
         {event.title}
-      </h4>
+      </h3>
     </Link>
   );
 }

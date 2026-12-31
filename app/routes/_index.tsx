@@ -29,7 +29,7 @@ const OG_IMAGE_HEIGHT = 630;
 /** Three past dinners, then a "see more" tile fills the fourth slot. */
 const PAST_DINNERS_ON_LANDING = 3;
 
-export const handle: RouteHandle = { glyphs: "full", hideHeaderAtTop: true };
+export const handle: RouteHandle = { glyphWall: true, hideHeaderAtTop: true };
 
 export const loader = async () => {
   const events = await getEventsWithAddress();
@@ -96,20 +96,24 @@ export default function Index({ loaderData }: Route.ComponentProps) {
   const pastDinners = orderedPast.slice(0, PAST_DINNERS_ON_LANDING);
 
   return (
-    // the root layout gives text its halo; the in-page anchor links (the
-    // title card's scroll cue) sit straight on the glyphs too
-    <main className="[&_a[href^='#']]:text-halo">
+    <main>
       {/* no header at the top of this page (it slides in on scroll), so the
           title card gets the whole first screen */}
       <TitleCardBlockView blockData={titleCardData} className="min-h-svh" />
 
-      <TextSectionBlockView id="vision" blockData={visionSectionData} />
+      {/* a sheet of paper that slides up over the glyph wall */}
+      <div
+        data-glyph-cover
+        className="bg-background rounded-t-page relative shadow-[0_-8px_32px_rgb(61_42_64/0.12)]"
+      >
+        <TextSectionBlockView id="vision" blockData={visionSectionData} />
 
-      <LandingDinnersSection
-        upcoming={upcoming}
-        past={pastDinners}
-        hasMore={orderedPast.length > pastDinners.length}
-      />
+        <LandingDinnersSection
+          upcoming={upcoming}
+          past={pastDinners}
+          hasMore={orderedPast.length > pastDinners.length}
+        />
+      </div>
     </main>
   );
 }

@@ -91,10 +91,12 @@ function EventLabel({
 function MosaicTile({
   image,
   showEvent,
+  rounded,
   sizes,
   onOpen,
 }: {
   image: GalleryImageModel;
+  rounded: boolean;
   showEvent: boolean;
   sizes: string;
   onOpen: (id: string) => void;
@@ -108,7 +110,10 @@ function MosaicTile({
       <button
         type="button"
         onClick={() => onOpen(image.id)}
-        className="paper-photo focus-visible:ring-ring block w-full focus-visible:ring-2 focus-visible:outline-hidden"
+        className={cn(
+          "focus-visible:ring-ring block w-full focus-visible:ring-2 focus-visible:outline-hidden",
+          rounded ? "rounded-page overflow-hidden" : "paper-photo",
+        )}
       >
         <OptimizedImage
           image={image.image}
@@ -135,14 +140,13 @@ function MosaicTile({
             "text-foreground/80 flex flex-col gap-1 pt-2 text-xs",
             "md:from-background md:pointer-events-none md:absolute! md:inset-0 md:justify-end md:bg-linear-to-t md:to-transparent md:to-60% md:px-4 md:pt-12 md:pb-4 md:text-sm md:before:hidden!",
             "md:opacity-0 md:transition-opacity md:duration-200 md:group-focus-within:opacity-100 md:group-hover:opacity-100",
+            rounded && "md:rounded-page",
             event
               ? null
               : "focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-hidden",
           )}
         >
-          {image.caption ? (
-            <span className="font-light">{image.caption}</span>
-          ) : null}
+          {image.caption ? <span>{image.caption}</span> : null}
           {event ? <EventLabel event={event} /> : null}
         </figcaption>
       ) : null}
@@ -156,6 +160,7 @@ function MosaicWall({
   gap,
   display,
   showEvent,
+  rounded = false,
   sizes,
   onOpen,
 }: {
@@ -164,6 +169,7 @@ function MosaicWall({
   gap: string;
   display: string;
   showEvent: boolean;
+  rounded?: boolean;
   sizes: string;
   onOpen: (id: string) => void;
 }) {
@@ -179,6 +185,7 @@ function MosaicWall({
               key={image.id}
               image={image}
               showEvent={showEvent}
+              rounded={rounded}
               sizes={sizes}
               onOpen={onOpen}
             />
@@ -193,6 +200,7 @@ export function MosaicGallery({
   images,
   variant = "page",
   showFullSize = false,
+  rounded = false,
 }: GalleryLayoutProps) {
   const t = useText();
   const isSection = variant === "section";
@@ -229,7 +237,7 @@ export function MosaicGallery({
         <Eyebrow variant="tracked" tone="label">
           {t("gallery.wall.emptyLabel")}
         </Eyebrow>
-        <p className="text-muted-foreground max-w-xs text-sm font-light">
+        <p className="text-muted-foreground max-w-xs text-sm">
           {t("gallery.wall.emptyBody")}
         </p>
       </div>
@@ -268,6 +276,7 @@ export function MosaicGallery({
         gap="gap-3"
         display="flex md:hidden"
         showEvent
+        rounded={rounded}
         sizes={PAGE_TILE_SIZES}
         onOpen={onOpen}
       />
@@ -277,6 +286,7 @@ export function MosaicGallery({
         gap="gap-5"
         display="hidden md:flex lg:hidden"
         showEvent
+        rounded={rounded}
         sizes={PAGE_TILE_SIZES}
         onOpen={onOpen}
       />
@@ -286,6 +296,7 @@ export function MosaicGallery({
         gap="gap-5"
         display="hidden lg:flex"
         showEvent
+        rounded={rounded}
         sizes={PAGE_TILE_SIZES}
         onOpen={onOpen}
       />

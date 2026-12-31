@@ -106,7 +106,7 @@ export default function EventsPage({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-col gap-4">
-        <h1 className="text-4xl leading-tight font-light tracking-tight">
+        <h1 className="text-4xl leading-tight tracking-tight">
           User Information
         </h1>
         <p>

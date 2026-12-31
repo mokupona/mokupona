@@ -795,7 +795,7 @@ function BuilderDialog({
       id={id}
       aria-labelledby={labelId}
       onClose={onClose}
-      className="bg-card text-foreground backdrop:bg-background/70 m-auto w-[calc(100%-2rem)] max-w-md flex-col gap-4 border p-5 shadow-lg open:flex"
+      className="bg-card text-foreground backdrop:bg-background/70 m-auto w-[calc(100%-2rem)] max-w-md flex-col gap-4 rounded-lg border p-5 shadow-lg open:flex"
     >
       {children}
     </dialog>
@@ -838,7 +838,7 @@ function LinkDialog({ signerRow }: { signerRow: RowMetadata }) {
       labelId={headingId}
       onClose={() => setChoice("new")}
     >
-      <h3 id={headingId} className="text-xl font-light tracking-tight">
+      <h3 id={headingId} className="text-xl tracking-tight">
         Also ask each friend this question?
       </h3>
       <p className="text-muted-foreground text-sm">
@@ -986,7 +986,7 @@ function UnlinkDialog({
         if (inputRef.current) inputRef.current.value = defaultKey;
       }}
     >
-      <h3 id={headingId} className="text-xl font-light tracking-tight">
+      <h3 id={headingId} className="text-xl tracking-tight">
         Unlink from the signer's question?
       </h3>
       <p className="text-muted-foreground text-sm">

@@ -3,6 +3,7 @@ import type { SiteTextCategory, SiteTextEntry } from "../types";
 import { aboutTexts } from "./about";
 import { accountTexts } from "./account";
 import { authTexts } from "./auth";
+import { cateringTexts } from "./catering";
 import { emailTexts } from "./emails";
 import { eventsTexts } from "./events";
 import { galleryTexts } from "./gallery";
@@ -24,6 +25,7 @@ export const SITE_TEXTS = {
   ...eventsTexts,
   ...signupTexts,
   ...galleryTexts,
+  ...cateringTexts,
   ...aboutTexts,
   ...impressumTexts,
   ...privacyTexts,
@@ -69,6 +71,13 @@ export const SITE_TEXT_CATEGORIES = [
     label: "Gallery",
     description: "The gallery, each event's album and the photo viewer.",
     path: "/gallery",
+  },
+  {
+    id: "catering",
+    label: "Catering & events",
+    description:
+      "The catering page, its photo galleries and the contact form. Which sections show, their order and the photos are under Admin → Catering.",
+    path: "/catering",
   },
   {
     id: "about",

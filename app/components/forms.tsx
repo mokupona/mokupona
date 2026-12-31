@@ -11,7 +11,7 @@ import { cn } from "~/lib/utils";
 export type ListOfErrors = (string | null | undefined)[] | null | undefined;
 
 export const fileFieldClassName =
-  "h-auto cursor-pointer rounded-lg border-dashed border-foreground/20 py-6 text-center transition-colors hover:border-primary/35 file:font-semibold";
+  "h-auto cursor-pointer rounded-md border-dashed border-input py-6 text-center transition-colors hover:border-primary/35 file:font-semibold";
 
 export type FieldProps = {
   labelProps: React.ComponentProps<"label">;
@@ -185,7 +185,7 @@ export function SelectField({
           aria-invalid={errorId ? true : undefined}
           className={cn(
             fieldShellClassName,
-            "focus-visible:inset-ring-ring flex w-full appearance-none py-1 pr-9 focus-visible:border-0 focus-visible:inset-ring-2 focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
+            "focus-visible:border-ring focus-visible:inset-ring-ring flex w-full appearance-none py-1 pr-9 focus-visible:inset-ring-1 focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
             selectClassName,
           )}
           {...props}
@@ -225,7 +225,7 @@ export function CheckboxField({
 
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 max-md:min-h-9">
         <Checkbox
           {...buttonProps}
           id={id}
@@ -241,7 +241,7 @@ export function CheckboxField({
           )}
         />
       </div>
-      <FieldDescription id={descriptionId} className="pl-6">
+      <FieldDescription id={descriptionId} className="pl-7">
         {description}
       </FieldDescription>
       {errorId ? <ErrorList id={errorId} errors={errors} /> : null}

@@ -12,7 +12,6 @@ import {
 
 import { CoverImage } from "~/components/cover-image";
 import { MarkdownText } from "~/components/markdown-text";
-import { pageTitleClassName } from "~/components/section";
 import {
   Accordion,
   AccordionContent,
@@ -44,18 +43,17 @@ export function EventStory({ event }: EventViewProps) {
         />
       </div>
 
-      {/* one halo for everything under the photo, like the landing page's
-          next-dinner column, rather than a patch per line with glyphs
-          showing in the gaps (the date line and the menu toggles had none) */}
-      <div data-halo className="flex flex-col gap-5 md:gap-6">
+      <div className="flex flex-col gap-5 md:gap-6">
         <div className="flex flex-col gap-3">
           <EventDateHeading date={event.date} />
-          <h1 className={pageTitleClassName}>{event.title}</h1>
+          <h1 className="text-4xl leading-[1.05] tracking-tight md:text-5xl">
+            {event.title}
+          </h1>
         </div>
 
         <MarkdownText
           html={eventStoryHtml(event, new Date())}
-          className="text-foreground/80 text-base font-light md:text-lg"
+          className="text-foreground/90 text-lg leading-relaxed"
         />
 
         {event.menuHtml || event.donationHtml ? (
@@ -68,7 +66,7 @@ export function EventStory({ event }: EventViewProps) {
                 <AccordionContent className="pb-6">
                   <MarkdownText
                     html={event.menuHtml}
-                    className="text-foreground/80 text-base font-light"
+                    className="text-foreground/80 text-base"
                   />
                 </AccordionContent>
               </AccordionItem>
@@ -82,7 +80,7 @@ export function EventStory({ event }: EventViewProps) {
                 <AccordionContent className="pb-6">
                   <MarkdownText
                     html={event.donationHtml}
-                    className="text-foreground/80 text-base font-light"
+                    className="text-foreground/80 text-base"
                   />
                 </AccordionContent>
               </AccordionItem>
@@ -103,7 +101,7 @@ export function EventFactList({
   const eventDate = new Date(event.date);
 
   return (
-    <div data-halo className="text-foreground/80 flex flex-col gap-3 text-sm">
+    <div className="flex flex-col gap-3 text-base">
       <span className="flex items-center gap-2">
         <CalendarIcon className="text-muted-foreground size-4" />
         <time dateTime={eventDate.toISOString()} suppressHydrationWarning>
@@ -122,7 +120,7 @@ export function EventFactList({
 
         <Popover>
           <PopoverTrigger>
-            <span className="text-primary border-primary/60 flex items-center gap-1 border-b border-dotted text-xs">
+            <span className="text-primary border-primary/60 flex items-center gap-1 border-b border-dotted text-sm">
               {t("events.facts.discounts")}
               <InfoIcon className="size-4" />
             </span>

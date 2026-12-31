@@ -105,9 +105,7 @@ function GallerySlide({
       ) : null}
       {image.caption || event ? (
         <div className="text-foreground/80 flex flex-col gap-1 text-sm">
-          {image.caption ? (
-            <span className="font-light">{image.caption}</span>
-          ) : null}
+          {image.caption ? <span>{image.caption}</span> : null}
           {event && date ? (
             <Link
               to={`/events/${event.id}`}
