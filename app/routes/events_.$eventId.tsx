@@ -401,7 +401,7 @@ export default function EventPage({
           // while that scrolls (under the header, which stays too)
           <aside
             id="sign-up"
-            className="bg-card rounded-page scroll-mt-24 p-5 shadow-sm md:p-8 lg:sticky lg:top-24"
+            className="bg-card rounded-page scroll-mt-24 p-5 shadow-sm md:p-8 lg:sticky lg:top-[calc(6rem+var(--top-bar))]"
           >
             <div className="flex flex-col gap-5">
               <EventFactList

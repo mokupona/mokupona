@@ -172,10 +172,10 @@ export function SiteNav({
           // a white bar floating over the page; it stays in reach on scroll,
           // except in the admin area, whose own menu takes that spot
           "z-40 px-3 pt-3 md:px-4",
-          !hideAtTop && (sticky ? "sticky top-0" : "relative"),
+          !hideAtTop && (sticky ? "sticky top-(--top-bar)" : "relative"),
           // --nav-offset is set from the scroll position by useScrollReveal
           hideAtTop &&
-            "fixed inset-x-0 top-0 [translate:0_var(--nav-offset,-100%)] focus-within:[translate:0_0] data-hidden:pointer-events-none data-hidden:focus-within:pointer-events-auto",
+            "fixed inset-x-0 top-(--top-bar) [translate:0_var(--nav-offset,-100%)] focus-within:[translate:0_0] data-hidden:pointer-events-none data-hidden:focus-within:pointer-events-auto",
         )}
       >
         <div className="bg-card rounded-page flex h-16 items-center justify-between pr-3 pl-6 shadow-sm max-md:hidden">

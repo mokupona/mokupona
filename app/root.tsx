@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import type { LinksFunction } from "react-router";
 import {
   data,
@@ -15,12 +15,15 @@ import { Footer } from "./components/footer";
 import { PageLoader, usePageArrival } from "./components/page-loader";
 import { RouteErrorContent } from "./components/route-error-content";
 import { SiteNav } from "./components/site-nav";
+import { StagingBanner } from "./components/staging-banner";
 import { Toaster } from "./components/ui/sonner";
+import { CookieNotice } from "./features/cookies/cookie-notice";
 import { SitelenBackdrop } from "./features/sitelen/sitelen-backdrop";
 import { SitelenProvider } from "./features/sitelen/sprite";
 import { StatsTracker } from "./features/stats/stats-tracker";
 import { useToast } from "./hooks/useToast";
 import { combineHeaders, getDomainUrl } from "./shared/http.server";
+import { isStagingSite } from "./shared/site-environment.server";
 import { getToast } from "./utils/toast.server";
 
 import {
@@ -29,6 +32,7 @@ import {
   resolveOptionalUserMiddleware,
 } from "~/features/auth/middleware.server";
 import { getCateringSettings } from "~/features/catering/catering.server";
+import { hasSeenCookieNotice } from "~/features/cookies/cookie-notice.server";
 import { getHoneypotInputProps } from "~/features/forms/honeypot.server";
 import { SiteTextProvider } from "~/features/site-text/site-text-context";
 import { getSiteTextOverrides } from "~/features/site-text/site-text.server";
@@ -69,14 +73,16 @@ export const middleware: Route.MiddlewareFunction[] = [
 export const loader = async ({ request, context }: Route.LoaderArgs) => {
   const domainUrl = getDomainUrl(request);
   const user = await context.get(optionalUserContext)();
-  const [{ toast, headers }, siteText, stats, catering] = await Promise.all([
-    getToast(request),
-    // only the admin's edits travel; the defaults ship with the code
-    getSiteTextOverrides(),
-    // also marks the browser the moment a moderator or admin is seen in it
-    statsTrackingFor(request, user),
-    getCateringSettings(),
-  ]);
+  const [{ toast, headers }, siteText, stats, catering, cookieNoticeSeen] =
+    await Promise.all([
+      getToast(request),
+      // only the admin's edits travel; the defaults ship with the code
+      getSiteTextOverrides(),
+      // also marks the browser the moment a moderator or admin is seen in it
+      statsTrackingFor(request, user),
+      getCateringSettings(),
+      hasSeenCookieNotice(request),
+    ]);
   const allowIndexing = process.env.ALLOW_INDEXING !== "false";
   const cypressSupport = process.env.CYPRESS_SUPPORT === "true";
   const imageProvider: "local" | "cloudinary" =
@@ -95,6 +101,10 @@ export const loader = async ({ request, context }: Route.LoaderArgs) => {
       // links to the catering page only show while it's switched on
       cateringEnabled: catering.page,
       trackStats: !stats.excluded,
+      // Cypress runs without the notice, which would float over what a test
+      // wants to click
+      showCookieNotice: !cookieNoticeSeen && !cypressSupport,
+      isStaging: isStagingSite(),
     },
     {
       headers: combineHeaders(
@@ -117,11 +127,18 @@ function useCypressHydratedMark(enabled: boolean) {
 }
 
 export default function App({ loaderData }: Route.ComponentProps) {
-  const { allowIndexing, cypressSupport } = loaderData;
+  const { allowIndexing, cypressSupport, isStaging } = loaderData;
   useCypressHydratedMark(cypressSupport);
 
   return (
-    <html lang="en" className="h-full scroll-smooth">
+    <html
+      lang="en"
+      className="h-full scroll-smooth"
+      // the height of StagingBanner, see --top-bar in tailwind.css
+      style={
+        isStaging ? ({ "--top-bar": "2.25rem" } as CSSProperties) : undefined
+      }
+    >
       <head>
         {cypressSupport ? (
           <script data-cy-bootstrap suppressHydrationWarning>
@@ -139,7 +156,8 @@ export default function App({ loaderData }: Route.ComponentProps) {
       </head>
       <body className="h-full scheme-light">
         <SiteTextProvider overrides={loaderData.siteText}>
-          <Document toast={loaderData.toast} />
+          <Document toast={loaderData.toast} isStaging={isStaging} />
+          {loaderData.showCookieNotice ? <CookieNotice /> : null}
         </SiteTextProvider>
         <StatsTracker track={loaderData.trackStats} />
         <ScrollRestoration />
@@ -152,8 +170,10 @@ export default function App({ loaderData }: Route.ComponentProps) {
 
 function Document({
   toast,
+  isStaging,
 }: {
   toast: Route.ComponentProps["loaderData"]["toast"];
+  isStaging: boolean;
 }) {
   useToast(toast);
 
@@ -174,6 +194,7 @@ function Document({
       <div className="bg-background isolate flex min-h-full flex-col">
         {has("glyphWall") ? <SitelenBackdrop /> : null}
         <PageLoader />
+        {isStaging ? <StagingBanner /> : null}
         <SiteNav
           hideAtTop={has("hideHeaderAtTop")}
           sticky={!has("adminChrome")}

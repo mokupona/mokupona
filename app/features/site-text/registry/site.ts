@@ -51,6 +51,29 @@ export const siteTexts = defineTexts("site", {
     hint: "In the footer and the phone menu.",
   },
 
+  "cookies.text": {
+    label: "Cookie notice",
+    default:
+      "we only use technical cookies, the ones this site needs to work. nothing for ads, nothing to follow you around.",
+    kind: "paragraph",
+    hint: "In the box at the bottom of the page until someone presses the button. Only true as long as the site sets nothing but technical cookies.",
+  },
+  "cookies.acknowledge": { label: "Cookie notice: button", default: "got it" },
+  "cookies.privacy": {
+    label: "Cookie notice: privacy policy button",
+    default: "privacy policy",
+  },
+  "cookies.label": {
+    label: "Cookie notice: name (read out)",
+    default: "Cookies",
+  },
+
+  "staging.banner": {
+    label: "Yellow stripe on staging",
+    default: "staging: our test site, not the real one",
+    hint: "Only shows on the staging sites, never on mokupona.ch.",
+  },
+
   "headings.ourVision": {
     label: "Drawn heading “our vision” (read out)",
     default: "our vision",

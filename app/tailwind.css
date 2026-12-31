@@ -38,8 +38,13 @@
   --smp-rim: rgb(246 240 252);
   --smp-shadow: rgb(43 18 56 / 0.2);
 
-  /* the edge of a paper-round button: a pale tint of the band it sits on */
-  --paper-rim: rgb(247 238 250);
+  /* the ripped edge of the paper buttons (scripts/artwork/torn_button.py) */
+  --torn-rim: url("/paper/torn-rim.svg");
+  --torn-round-rim: url("/paper/torn-round-rim.svg");
+
+  /* how far down things stick that stick to the top of the window: root.tsx
+   * raises it where a stripe stays above them (StagingBanner) */
+  --top-bar: 0px;
   /* green ink, for numerals and marks next to sage; 7:1 on paper */
   --green-deep: rgb(47 88 64);
 
@@ -86,6 +91,22 @@
   --ring: var(--sage);
   background-color: var(--background);
   color: var(--foreground);
+  @apply rim-light;
+}
+
+/* The ripped edge of the purple paper glyphs and buttons: near white, and dark
+ * green on green paper, where white stands out too hard. Set by the tones, so
+ * a blush card on a sage band gets the light edge back. */
+@utility rim-green {
+  /* --green-deep before the hue turn the artwork gets (--art-hue-shift) */
+  --smp-rim: rgb(63 85 48);
+  --torn-rim: url("/paper/torn-rim-green.svg");
+  --torn-round-rim: url("/paper/torn-round-rim-green.svg");
+}
+@utility rim-light {
+  --smp-rim: rgb(246 240 252);
+  --torn-rim: url("/paper/torn-rim.svg");
+  --torn-round-rim: url("/paper/torn-round-rim.svg");
 }
 
 /* Coloured paper bands. On these the softer ink would lose contrast, so
@@ -96,6 +117,7 @@
   --border: rgb(61 42 64 / 0.22);
   --ring: var(--ink-strong);
   background-color: var(--sage);
+  @apply rim-green;
 }
 
 @utility tone-teal {
@@ -104,11 +126,13 @@
   --border: rgb(61 42 64 / 0.25);
   --ring: var(--ink-strong);
   background-color: color-mix(in oklab, var(--teal) 72%, white);
+  @apply rim-light;
 }
 
 @utility tone-blush {
   --border: rgb(97 68 102 / 0.2);
   background-color: var(--blush);
+  @apply rim-light;
 }
 
 /* `inline`, so a tone-* surface can re-point a token for what's inside it */
@@ -193,50 +217,7 @@
  * toward red by the same angle the palette was, so drawn marks keep matching
  * --crayon. Retune both together. */
 @utility art-warm {
-  filter: hue-rotate(var(--art-hue-shift)) brightness(var(--art-brightness, 1))
-    var(--art-edge,);
-}
-
-/* Turns the purple paper of the glyphs and paper-round buttons inside it to a
- * dark green with a pale green edge, for sage surfaces, where purple with a
- * near-white edge stands out too hard. The same tone-on-tone the purple
- * glyphs have on blush. */
-@utility paper-green {
-  --art-hue-shift: -112deg;
-  --art-brightness: 0.62;
-  --paper-rim: color-mix(in oklab, var(--sage) 45%, white);
-  /* the glyphs' own rim would be darkened with the paper, so the edge is
-   * drawn around them afterwards */
-  --smp-rim: transparent;
-  --smp-shadow: transparent;
-  --art-edge: drop-shadow(1.5px 1.5px 0 var(--paper-rim))
-    drop-shadow(-1.5px -1.5px 0 var(--paper-rim))
-    drop-shadow(1px 2px 1px rgb(30 60 40 / 0.25));
-}
-
-/* The paper buttons with round corners instead of torn edges: the same
- * texture, cut to the corners of the cards around it. */
-@utility paper-round {
-  position: relative;
-  isolation: isolate;
-  color: white;
-  text-shadow: 0 1px 1px rgb(43 18 56 / 0.35);
-  border-radius: var(--radius-lg);
-  box-shadow:
-    0 0 0 3px var(--paper-rim),
-    0 3px 4px 3px var(--smp-shadow);
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    border-radius: inherit;
-    background: url("/sitelen/paper-light.jpg") 0 0 / 96px;
-    filter: hue-rotate(var(--art-hue-shift))
-      brightness(calc(var(--art-brightness, 1) * 0.72));
-  }
+  filter: hue-rotate(var(--art-hue-shift));
 }
 
 /* Torn-paper surface for the public CTAs, cut from the same paper as the
@@ -261,12 +242,22 @@
     filter: hue-rotate(var(--art-hue-shift));
   }
   &::before {
-    background: url("/paper/torn-rim.svg") 0 0 / 100% 100% no-repeat;
+    background: var(--torn-rim) 0 0 / 100% 100% no-repeat;
   }
   &::after {
     background: url("/sitelen/paper-light.jpg") 0 0 / 96px;
     mask: url("/paper/torn-mask.svg") 0 0 / 100% 100% no-repeat;
     filter: hue-rotate(var(--art-hue-shift)) brightness(0.72);
+  }
+}
+
+/* With paper-torn: the ripped edge follows round corners. */
+@utility paper-torn-round {
+  &::before {
+    background-image: var(--torn-round-rim);
+  }
+  &::after {
+    mask-image: url("/paper/torn-round-mask.svg");
   }
 }
 
@@ -490,7 +481,7 @@
 @layer base {
   /* what an in-page link lands on clears the sticky header */
   html {
-    scroll-padding-top: 6rem;
+    scroll-padding-top: calc(6rem + var(--top-bar));
   }
   h1,
   h2,

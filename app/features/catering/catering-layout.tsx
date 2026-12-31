@@ -87,13 +87,7 @@ export function BandSection({
 }) {
   return (
     <section className="px-3 py-6 md:px-4 md:py-9">
-      <div
-        className={cn(
-          "rounded-page",
-          toneClassNames[tone],
-          tone === "sage" && "paper-green",
-        )}
-      >
+      <div className={cn("rounded-page", toneClassNames[tone])}>
         <PageContainer as="div" className="py-9 max-md:px-6 md:py-16">
           <div className="grid items-center gap-x-12 gap-y-5 md:grid-cols-[minmax(0,1fr)_auto]">
             <div className="flex max-w-3xl flex-col items-start gap-4 md:gap-5">

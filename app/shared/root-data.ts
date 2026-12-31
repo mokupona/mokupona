@@ -37,7 +37,7 @@ export function useImageConfig(): ImageProviderConfig {
 /** Whether to link to the catering page (/admin/catering switches it). */
 export function useCateringEnabled(): boolean {
   const data = useRouteLoaderData("root") as RootLoaderData | undefined;
-  return data?.cateringEnabled ?? true;
+  return data?.cateringEnabled ?? false;
 }
 
 /**

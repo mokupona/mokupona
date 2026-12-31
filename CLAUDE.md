@@ -85,6 +85,27 @@ Keep it that way with every change:
   takes an `eslint-disable-next-line` comment with the reason.
 - The admin area's own wording is not part of the registry.
 
+## Cookies and personal data
+
+A standing rule from the team, for every change:
+
+- **Only technical cookies.** The site sets a cookie, or stores something in
+  the browser, only when a function a person uses needs it (staying logged in,
+  an unlocked album, a notice put away). Nothing for advertising, analytics or
+  profiles, and nothing from other companies: no tracking scripts, pixels or
+  embeds that set cookies. The visitor statistics stay cookieless.
+- **No consent banner.** The cookie notice (`app/features/cookies`) only
+  informs. If a feature would need consent, don't build it that way; ask the
+  user first.
+- **No sensitive data.** Don't add fields or storage for health, religion,
+  politics, origin or the like. The one exception is the dietary question of
+  the event signup. Ask only for what the feature needs.
+- **Keep `/privacy` true.** A new cookie, stored value, form field or outside
+  service goes into the privacy policy text
+  (`app/features/site-text/registry/legal.ts`, with its "Last updated" date)
+  in the same change. `app/features/cookies/technical-cookies.test.ts` fails
+  on browser storage that isn't on its list.
+
 ## Checks to run before pushing
 
 ```sh

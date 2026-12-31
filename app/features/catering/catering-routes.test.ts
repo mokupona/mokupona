@@ -53,8 +53,10 @@ const REQUEST = {
   message: "a dinner for our choir",
 };
 
-beforeEach(() => {
+beforeEach(async () => {
   sendTemplateMock.mockReset();
+  // it starts out off
+  await setCateringPageEnabled(true);
 });
 afterEach(async () => {
   await prisma.cateringSetting.deleteMany();

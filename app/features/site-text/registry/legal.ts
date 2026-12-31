@@ -59,6 +59,19 @@ If the processing is necessary for the purposes of legitimate interests pursued 
 
 Personal data of the data subject will be deleted or blocked as soon as the purpose of storage ceases. Storage may occur beyond this if provided for by European or national legislation in EU regulations, laws, or other provisions to which the controller is subject. Data will also be blocked or deleted when a retention period prescribed by the aforementioned norms expires unless further storage is necessary for the conclusion or performance of a contract.
 
+### Sensitive Data
+
+We do not ask for sensitive personal data, with one exception: when you sign up for an event you can tell us about dietary restrictions, and an allergy says something about your health. This answer is voluntary. We use it only to cook something you can eat, and only our team sees it. Please do not send us other sensitive data, for example in a comment or message.
+
+### Service Providers
+
+We do not sell personal data or pass it on for advertising. We only use the following companies to run the website. They process data on our behalf, and some of them do so outside Switzerland and the EU, mainly in the United States:
+
+1. Railway: runs the website and stores its database, on servers in the Netherlands
+2. Cloudinary: stores and delivers the photos. Your browser loads them directly from Cloudinary, which therefore receives your IP address
+3. Resend: sends our emails, for example the confirmation of a sign up
+4. Google: our team’s mailbox, and the login if you choose “Continue with Google”
+
 ## Provisioning of the Website and Creation of Log Files
 
 ### Description and Scope of Data Processing
@@ -74,7 +87,7 @@ The following data are collected:
 5. Websites from which the user’s system accessed our website
 6. Websites accessed by the user’s system via our website
 
-The data are also stored in our system’s log files. This data is not stored together with other personal data of the user.
+The data are also stored in log files, by us and by our hosting provider. In our own log files, IP addresses are only stored as a code that can no longer be traced back after a day, and email addresses are masked. This data is not stored together with other personal data of the user.
 
 ### Legal Basis for Data Processing
 
@@ -88,7 +101,7 @@ Our legitimate interest in data processing under Article 6(1)(f) GDPR also lies 
 
 ### Duration of Storage
 
-The data will be deleted as soon as it is no longer necessary to achieve the purpose of its collection. In the case of data collection for providing the website, this occurs when the session ends. For log file storage, this occurs after a maximum of seven days. Extended storage is possible. In such cases, the IP addresses of users are deleted or anonymized, making it impossible to associate them with the accessing client.
+The data will be deleted as soon as it is no longer necessary to achieve the purpose of its collection. In the case of data collection for providing the website, this occurs when the session ends. For log file storage, this occurs after a maximum of 30 days. Extended storage is possible. In such cases, the IP addresses of users are deleted or anonymized, making it impossible to associate them with the accessing client.
 
 ### Objection and Removal Options
 
@@ -109,7 +122,7 @@ For each page view we record:
 
 To count a visitor only once a day, we derive a code from the IP address and the browser identification together with a random key that is renewed every day and never stored. The IP address itself is not stored for this purpose. Once the key is discarded, the code can no longer be traced back to anyone or linked to visits on other days.
 
-No cookie is set for the statistics. The only exception is the browsers of our own team: when a team member signs in, we store a cookie in that browser so that their own visits are left out of the statistics.
+No cookie is set for the statistics. The only exception is the browsers of our own team: when a team member signs in, we store a cookie in that browser so that their own visits are left out of the statistics (see “Use of Cookies”).
 
 ### Legal Basis for Data Processing
 
@@ -127,42 +140,48 @@ The recorded visits cannot be linked to a person, so they are kept for as long a
 
 ### Description and Scope of Data Processing
 
-Our website uses cookies. Cookies are text files stored in the internet browser or by the internet browser on the user’s computer system. When a user accesses a website, a cookie may be stored on the user’s operating system. This cookie contains a distinctive string of characters that allows for the unique identification of the browser upon re-accessing the website.
-We use cookies to make our website functional. Some elements of our website require that the browser be recognized even after a page transition.
+Our website only uses technical cookies: small text files in your browser that a function of the website needs to work. There are no cookies for advertising, analytics or social media, and none from other companies. This is why we only inform you about cookies and there is nothing to accept or decline.
 
-The following data are stored and transmitted in cookies:
+Most visitors only ever get the first of these cookies:
 
-1. Login information
+1. **cookie_notice**: remembers that you pressed the button on our cookie notice, so that it stays away. Kept for one year.
+2. **__toast**: carries a short message, for example “saved”, over to the next page. Deleted as soon as the message is shown.
+3. **better-auth.session_token**: keeps you logged in. Kept for seven days after your last visit, or until you close the browser if you did not choose to stay logged in. Deleted when you log out.
+4. **better-auth.dont_remember**: remembers that you did not choose to stay logged in. Deleted when you close the browser.
+5. **better-auth.state**: protects the login with Google while you are on Google’s page. Kept for a few minutes.
+6. **__guest_albums**: remembers which private photo albums you opened with their password. Kept for one year.
+7. **stats_exclude**: only in the browsers of our own team. Keeps their visits out of the visitor statistics. Kept for 400 days.
+
+If you play the game hidden on our website, your best score is stored in your browser. It is not sent to us.
+
+If you choose “Continue with Google”, you are taken to a page of Google, where Google’s own cookies and privacy policy apply.
 
 ### Legal Basis for Data Processing
 
-The legal basis for the processing of personal data using technically necessary cookies within the meaning of Section 25(2) TTDSG is Article 6(1)(f) GDPR.
+The legal basis for the processing of personal data using technically necessary cookies within the meaning of Section 25(2) TDDDG is Article 6(1)(f) GDPR.
 
 ### Purpose of Data Processing
 
-The use of technically necessary cookies is to enable the functionality of our website. Certain functions of our website cannot be provided without cookies. These require the browser to be recognized after a page transition.
-
-We use cookies for the following purposes:
-
-1. Login information
-
-The user data collected through technically necessary cookies are not used to create user profiles.
+The cookies are used for the purposes listed above and nothing else. They are not used to create user profiles.
 Our legitimate interest in processing personal data under Article 6(1)(f) GDPR lies in these purposes.
 
 ### Duration of Storage, Objection, and Removal Options
 
-Cookies are stored on the user’s computer and transmitted to our site. Therefore, as a user, you have full control over the use of cookies. By changing the settings in your internet browser, you can deactivate or restrict the transmission of cookies. Cookies already stored can be deleted at any time. This can also be done automatically. If cookies are deactivated for our website, it may no longer be possible to use all functions of the website fully.
+Cookies are stored on your computer and transmitted to our site. Therefore, you have full control over them: in the settings of your browser you can delete cookies at any time or block them. If cookies are blocked for our website, you can still read it, but you cannot log in.
 
 ## Registration
 
 ### Description and Scope of Data Processing
 
-Our website offers users the option to register by providing personal data. The data are entered into an input mask, transmitted to us, and stored. No data is disclosed to third parties.
+Our website offers users the option to register by providing personal data. The data are entered into an input mask, transmitted to us, and stored. No data is disclosed to third parties other than the service providers named above.
 
 The following data are collected during the registration process:
 
-1. User’s email address
-2. Date and time of registration
+1. User’s name and email address
+2. The password, stored only in a form that cannot be turned back into the password
+3. Date and time of registration
+4. With “Continue with Google” instead of a password: the name, email address and profile picture of the Google account
+5. With each login: the IP address and the browser used
 
 As part of the registration process, the user’s consent to process these data is obtained.
 
@@ -187,7 +206,7 @@ To do so, contact us using the contact details provided above.
 
 ### Description and Scope of Data Processing
 
-Our website offers users the option to sign up for our events by providing personal data. The data are entered into an input mask, transmitted to us, and stored. No data is disclosed to third parties.
+Our website offers users the option to sign up for our events by providing personal data. The data are entered into an input mask, transmitted to us, and stored. No data is disclosed to third parties other than the service providers named above.
 
 The following data are collected during the sign up process:
 
@@ -196,8 +215,10 @@ The following data are collected during the sign up process:
 3. User’s phone number
 4. User’s dietary preferences and restrictions
 5. If the user is a student or not
-6. A notification text provided by the user intended for additional information
-7. Date and time of sign up
+6. If the user signs up friends: their names, dietary preferences and restrictions, whether they are students, and their email address if the user adds it. In that case we let them know by email
+7. A notification text provided by the user intended for additional information
+8. Date and time of sign up
+9. Whether and how the event was paid for
 
 As part of the sign up process, the user’s consent to process these data is obtained.
 
@@ -229,41 +250,40 @@ To do so, contact us using the contact details provided above. If the data is re
 
 ### Description and Scope of Data Processing
 
-Our website includes a contact form that can be used for electronic communication. If a user takes advantage of this option, the data entered into the input mask are transmitted to and stored by us.
+Our website includes a contact form for catering requests. If a user takes advantage of this option, the data entered into the input mask are sent to our team by email. They are not stored on the website.
 
 These data include:
 
-1. User’s email address
-2. Date and time of contact
+1. User’s name and email address
+2. The message
+3. If the user fills them in: the date, the place and the number of guests
+4. Date and time of contact
 
-When submitting the form, your consent to process the data is obtained, and this privacy policy is referenced.
-Alternatively, contact can be made via the provided email address. In this case, the user’s personal data transmitted with the email will be stored. No data will be disclosed to third parties. Data will be used exclusively for processing the conversation.
+Alternatively, contact can be made via the provided email address. In this case, the user’s personal data transmitted with the email will be stored. No data will be disclosed to third parties other than the service providers named above. Data will be used exclusively for processing the conversation.
 
 ### Legal Basis for Data Processing
 
-The legal basis for processing data with user consent is Article 6(1)(a) GDPR.
-If the email contact aims to conclude a contract, the additional legal basis for processing is Article 6(1)(b) GDPR.
+The legal basis for processing the data is Article 6(1)(f) GDPR: our legitimate interest in answering your message.
+If the contact aims to conclude a contract, the additional legal basis for processing is Article 6(1)(b) GDPR.
 
 ### Purpose of Data Processing
 
-Processing personal data from the input mask is solely for handling the contact request. In the case of email contact, this also constitutes our necessary legitimate interest in processing the data.
-Additional personal data collected during the submission process prevents misuse of the contact form and ensures the security of our information technology systems.
+Processing personal data from the input mask or an email is solely for handling the contact request.
 
 ### Duration of Storage
 
 The data will be deleted as soon as they are no longer necessary for the purpose for which they were collected. For data from the contact form and those sent via email, this occurs when the conversation with the user has ended. A conversation is considered ended when the circumstances indicate that the relevant matter has been conclusively resolved.
-Additional personal data collected during the submission process will be deleted no later than seven days after collection.
 
 ### Objection and Removal Options
 
-The user can revoke their consent to process personal data at any time. If the user contacts us via email, they can object to the storage of their personal data at any time. In such cases, the conversation cannot continue.
+The user can object to the storage of their personal data at any time. In such cases, the conversation cannot continue.
 All personal data stored during contact will be deleted in this case.
 
 ## Changes to Our Privacy Policy
 
 We reserve the right to update this privacy policy to reflect changes in legal requirements or changes to our services, such as when introducing new services. For your next visit, the new privacy policy will apply.
 
-Last updated: February 5, 2025`;
+Last updated: December 31, 2026`;
 
 const DOCUMENT_HINT =
   "“## ” starts a section, “### ” a sub-section, “1. ” or “- ” a list item. A blank line starts a new paragraph. Links: [text](https://…), [text](/a-page) or [text](mailto:…); **bold**.";

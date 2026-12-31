@@ -126,9 +126,9 @@ export function AdminTabs({
       ref={navRef}
       aria-label="Admin sections"
       className={cn(
-        "scrollbar-hidden bg-background relative flex gap-1 overflow-x-auto px-3 py-3 whitespace-nowrap max-lg:sticky max-lg:top-0 max-lg:z-20 md:px-4",
+        "scrollbar-hidden bg-background relative flex gap-1 overflow-x-auto px-3 py-3 whitespace-nowrap max-lg:sticky max-lg:top-(--top-bar) max-lg:z-20 md:px-4",
         !bar &&
-          "lg:sticky lg:top-0 lg:max-h-svh lg:w-60 lg:shrink-0 lg:flex-col lg:gap-5 lg:self-start lg:overflow-y-auto lg:py-6",
+          "lg:sticky lg:top-(--top-bar) lg:max-h-[calc(100svh-var(--top-bar))] lg:w-60 lg:shrink-0 lg:flex-col lg:gap-5 lg:self-start lg:overflow-y-auto lg:py-6",
       )}
     >
       {TAB_GROUPS.map((group, index) => (

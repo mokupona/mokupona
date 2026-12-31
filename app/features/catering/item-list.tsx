@@ -284,7 +284,6 @@ function Cards({
                 ? "p-5 md:flex-col md:gap-3 md:p-7"
                 : "flex-col gap-2 p-6 md:p-8",
               itemTone ? toneClassNames[itemTone] : look.sheet,
-              itemTone === "sage" && "paper-green",
               item.link && [
                 linkedClassName,
                 "has-focus-visible:rounded-page transition-transform duration-300 hover:-translate-y-1 motion-reduce:transform-none",

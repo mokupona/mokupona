@@ -1,6 +1,6 @@
 // @vitest-environment node
 
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { EMPTY_LIVE_DATA } from "../../../test/live-data-fixture";
 
@@ -60,7 +60,23 @@ describe("the catering page", () => {
   beforeEach(resetPage);
   afterEach(resetPage);
 
-  it("is open to everyone until it's switched off, then only to staff", async () => {
+  it("starts out off, except on staging, until an admin decides", async () => {
+    const page = async () => (await getCateringSettings()).page;
+    expect(await page()).toBe(false);
+
+    vi.stubEnv("RAILWAY_ENVIRONMENT_NAME", "staging_backend");
+    expect(await page()).toBe(true);
+    await setCateringPageEnabled(false);
+    expect(await page()).toBe(false);
+
+    vi.stubEnv("RAILWAY_ENVIRONMENT_NAME", "production");
+    await setCateringPageEnabled(true);
+    expect(await page()).toBe(true);
+    vi.unstubAllEnvs();
+  });
+
+  it("is open to everyone while it's on, and only to staff while it's off", async () => {
+    await setCateringPageEnabled(true);
     await expect(requireCateringPage(null)).resolves.toMatchObject({
       hidden: false,
     });

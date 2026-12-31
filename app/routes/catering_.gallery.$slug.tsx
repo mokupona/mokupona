@@ -53,17 +53,13 @@ export default function CateringGalleryPage({
   return (
     <main className="grow pb-20 md:pb-28">
       {hidden ? <AdminHiddenNote /> : null}
-      <div className={tone === "sage" ? "paper-green" : undefined}>
-        <PageHeader
-          tone={tone}
-          glyphs={glyphs}
-          eyebrow={
-            <HeaderEyebrow>{t("catering.gallery.eyebrow")}</HeaderEyebrow>
-          }
-          title={title}
-          intro={body}
-        />
-      </div>
+      <PageHeader
+        tone={tone}
+        glyphs={glyphs}
+        eyebrow={<HeaderEyebrow>{t("catering.gallery.eyebrow")}</HeaderEyebrow>}
+        title={title}
+        intro={body}
+      />
 
       <PageContainer as="div" className="pt-6 md:pt-8">
         <BackLink to="/catering" prefetch="intent" className="mb-4 text-base">
