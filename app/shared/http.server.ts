@@ -20,7 +20,9 @@ export function safeRedirect(
     return defaultRedirect;
   }
 
-  if (!to.startsWith("/") || to.startsWith("//")) {
+  // Browsers read a backslash as a slash and drop tabs and line breaks, so
+  // "/\evil.example" and "/<tab>/evil.example" both leave the site
+  if (!/^\/(?!\/)[^\\\u0000-\u001f]*$/.test(to)) {
     return defaultRedirect;
   }
 
