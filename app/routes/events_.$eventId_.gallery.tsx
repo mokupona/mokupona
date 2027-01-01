@@ -72,7 +72,7 @@ export default function EventGalleryPage({ loaderData }: Route.ComponentProps) {
           </time>
         }
         title={event.title}
-        intro={<span className="line-clamp-4">{event.description}</span>}
+        intro={event.description}
       />
 
       <PageContainer as="div" className="pt-6 md:pt-8">
