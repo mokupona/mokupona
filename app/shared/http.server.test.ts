@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getClientIPAddress } from "./http.server";
+import { getClientIPAddress, safeRedirect } from "./http.server";
 
 function requestWith(headers: Record<string, string>) {
   return new Request("https://mokupona.ch/", { headers });
@@ -55,5 +55,28 @@ describe("getClientIPAddress", () => {
 
   it("returns null when the request did not pass through the proxy", () => {
     expect(getClientIPAddress(requestWith({}))).toBe(null);
+  });
+});
+
+describe("safeRedirect", () => {
+  it.each(["/", "/events", "/events/1?tab=guests#top"])(
+    "keeps %j, a path on this site",
+    (to) => {
+      expect(safeRedirect(to, "/fallback")).toBe(to);
+    },
+  );
+
+  it.each([
+    "",
+    "events",
+    "https://evil.example",
+    "//evil.example",
+    "/\\evil.example",
+    "/\t/evil.example",
+    "/\n/evil.example",
+    "/\r/evil.example",
+    null,
+  ])("falls back for %j", (to) => {
+    expect(safeRedirect(to, "/fallback")).toBe("/fallback");
   });
 });
