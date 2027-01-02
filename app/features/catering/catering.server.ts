@@ -15,7 +15,6 @@ import {
   saveCateringSettingRow,
   type CateringPhotoRow,
 } from "~/models/catering.server";
-import { isStagingSite } from "~/shared/site-environment.server";
 
 export interface CateringSettings {
   /** the page is open to visitors */
@@ -29,7 +28,7 @@ const galleryToggle = (gallery: CateringGallery) => `gallery:${gallery}`;
 
 /**
  * What the switches at /admin/catering say. Until an admin first uses them,
- * the page is off (on staging, where we work on it, on) and the galleries on.
+ * the page and the galleries are on.
  */
 export async function getCateringSettings(): Promise<CateringSettings> {
   const rows = await listCateringSettingRows();
@@ -37,7 +36,7 @@ export async function getCateringSettings(): Promise<CateringSettings> {
   const galleryOn = (gallery: CateringGallery) =>
     switches.get(galleryToggle(gallery)) ?? true;
   return {
-    page: switches.get(PAGE_TOGGLE) ?? isStagingSite(),
+    page: switches.get(PAGE_TOGGLE) ?? true,
     galleries: {
       apero: galleryOn("apero"),
       tavolata: galleryOn("tavolata"),
