@@ -162,8 +162,9 @@ update in place and delete what's no longer true.
   savings are split 50/50 and their share comes off the final invoice;
   receipts are shared after the dinner. Everything else stays a fixed price.
 
-- 2026-12-04: Dinner is on Saturday, 16 January 2027, at Winterhilfe Zürich,
-  Limmatstrasse 114, 8005 Zürich (was DasProvisorium, TBC). Venue costs are
+- 2027-01-02: Dinner is on Saturday, 16 January 2027, at the Johanneskirche,
+  booked through Global Shapers (was Winterhilfe Zürich, before that
+  DasProvisorium). Venue costs are
   not in our fee.
 
 - 2026-12-04: The proposal is now moku pona only: a storytelling dinner, no
