@@ -312,7 +312,10 @@ function usePointerPop(
     const setActive = (glyph: HTMLElement | null) => {
       if (glyph === active) return;
       // the backdrop takes no pointer events, so hint the door on the page
-      document.documentElement.style.cursor = isDoor(glyph) ? "pointer" : "";
+      document.documentElement.toggleAttribute(
+        "data-glyph-door",
+        isDoor(glyph),
+      );
       if (active) {
         delete active.dataset.active;
         delete active.parentElement?.dataset.active;

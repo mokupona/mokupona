@@ -3,9 +3,9 @@
     python3 scripts/sitelen/web.py
 
 Writes public/sitelen/sprite.svg — one <symbol> per word in
-app/features/sitelen/rows.json — plus the shared paper textures. Unlike the
-standalone SVGs, the symbols carry no texture of their own: their fills point
-at page-level patterns (#smp-paper-l0..3, #smp-paper-d) that the component
+app/features/sitelen/rows.json and in OFF_WALL — plus the shared paper
+textures. Unlike the standalone SVGs, the symbols carry no texture of their
+own: their fills point at page-level patterns (#smp-paper-l0..3, #smp-paper-d) that the component
 defines once, so the texture downloads once however many glyphs are on screen.
 """
 
@@ -25,6 +25,8 @@ ROOT = g.ROOT
 ROWS = ROOT / "app" / "features" / "sitelen" / "rows.json"
 OUT = ROOT / "public" / "sitelen"
 LIGHT_VARIANTS = 4  # texture offsets, so neighbouring glyphs don't show the same patch
+# words the page uses that stay off the wall: alasa is the mouse pointer
+OFF_WALL = ["alasa"]
 
 
 def _short(path: str) -> str:
@@ -58,7 +60,7 @@ def save_texture(rgb: np.ndarray, path: Path) -> None:
 
 def main() -> None:
     rows = json.loads(ROWS.read_text())["rows"]
-    words = list(dict.fromkeys(w for row in rows for w in row))
+    words = list(dict.fromkeys(w for row in rows for w in row) | dict.fromkeys(OFF_WALL))
     OUT.mkdir(parents=True, exist_ok=True)
     symbols = "".join(symbol(w, i) for i, w in enumerate(words))
     (OUT / "sprite.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg">{symbols}</svg>\n')

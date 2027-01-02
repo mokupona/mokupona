@@ -149,6 +149,8 @@ export function Arcade() {
           "--smp-hole-wall": "rgb(38 16 54)",
         } as React.CSSProperties
       }
+      // the hammer is the pointer now, not the site's glyph
+      data-own-pointer={phase === "playing" ? "" : undefined}
       {...hammer.handlers}
     >
       <PaperPatterns />
