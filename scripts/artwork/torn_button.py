@@ -1,18 +1,15 @@
-"""Writes the torn-paper shapes of the public buttons.
+"""Writes the torn-paper shapes of the round-cornered public buttons.
 
     python3 scripts/artwork/torn_button.py
 
 SVGs in public/paper, stretched to the button's box at display time:
 
-- torn-round-rim.svg and torn-round-mask.svg: the `paper-round` button, a
-  ripped edge that follows round corners. The rim is the light paper with its
-  offset shadow; the mask is a slightly smaller outline the paper texture is
-  clipped to, so a ragged band of rim shows all the way round.
-- torn-rim-green.svg and torn-round-rim-green.svg: the rims in dark green,
-  for buttons on green paper (tone-sage in app/tailwind.css).
+- torn-round-rim.svg: the light paper rim with its offset shadow, in the same
+  colours as the square-cornered torn-rim.svg
+- torn-round-mask.svg: a slightly smaller outline the paper texture is
+  clipped to, so a ragged band of rim shows all the way round
 
-torn-rim.svg and torn-mask.svg, the square-cornered pair, are drawn by hand
-and only read here. Seeded, so re-running gives the same files.
+Seeded, so re-running gives the same files.
 """
 
 import math
@@ -26,8 +23,6 @@ OUT = Path(__file__).resolve().parents[2] / "public" / "paper"
 
 LIGHT = "rgb(246 240 252)"
 SHADOW = "rgb(43 18 56 / 0.2)"
-# --green-deep before the hue turn the rims get on the page (--art-hue-shift)
-GREEN = "rgb(63 85 48)"
 
 
 def rounded_box(inset: float):
@@ -85,12 +80,7 @@ def main() -> None:
         f'<path d="{rim}" fill="{LIGHT}"/>'
     )
     (OUT / "torn-round-rim.svg").write_text(light)
-    (OUT / "torn-round-rim-green.svg").write_text(light.replace(LIGHT, GREEN))
     (OUT / "torn-round-mask.svg").write_text(svg(f'<path d="{mask}"/>'))
-
-    square = (OUT / "torn-rim.svg").read_text()
-    assert LIGHT in square
-    (OUT / "torn-rim-green.svg").write_text(square.replace(LIGHT, GREEN))
 
 
 if __name__ == "__main__":
