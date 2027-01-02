@@ -470,6 +470,19 @@
   }
 }
 
+@layer base {
+  /* the alasa glyph is the mouse pointer right now, see GlyphPointer */
+  html[data-glyph-pointer],
+  html[data-glyph-pointer] *,
+  html[data-glyph-pointer] ::file-selector-button {
+    cursor: none !important;
+  }
+  /* the mouse is over a door in the glyph wall, see SitelenBackdrop */
+  html[data-glyph-door] {
+    cursor: pointer;
+  }
+}
+
 /* Reduced motion, Astryx's rule: nothing travels, scales or loops; a change
  * is a short cross-fade in its final place. */
 @media (prefers-reduced-motion: reduce) {

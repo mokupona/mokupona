@@ -18,6 +18,7 @@ import { SiteNav } from "./components/site-nav";
 import { StagingBanner } from "./components/staging-banner";
 import { Toaster } from "./components/ui/sonner";
 import { CookieNotice } from "./features/cookies/cookie-notice";
+import { GlyphPointer } from "./features/sitelen/glyph-pointer";
 import { SitelenBackdrop } from "./features/sitelen/sitelen-backdrop";
 import { SitelenProvider } from "./features/sitelen/sprite";
 import { StatsTracker } from "./features/stats/stats-tracker";
@@ -204,6 +205,8 @@ function Document({
         </div>
         <Footer compact={has("adminChrome")} />
       </div>
+      {/* the admin area is a tool: it keeps the plain cursor */}
+      <GlyphPointer enabled={!has("adminChrome")} />
     </SitelenProvider>
   );
 }
